@@ -34,7 +34,39 @@ class AccountDeletionTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(User.query.count(), 0)
             self.assertEqual(AccountDeletion.query.count(), 1)
-            self.assertEqual(set(AccountDeletion.__table__.columns.keys()), {"id", "created_at"})
+            row = AccountDeletion.query.one()
+            self.assertEqual(row.school, "test")
+            self.assertTrue(row.verified)
+            self.assertEqual(set(AccountDeletion.__table__.columns.keys()), {"id", "created_at", "school", "verified"})
+
+    def test_public_count_does_not_fall_when_a_verified_account_is_deleted(self):
+        from app import public_join_counts
+
+        with self.app.app_context():
+            before_schools, before_total = public_join_counts()
+            self.assertEqual(before_total, 1)
+            self.assertEqual(before_schools["test"], 1)
+        self.client.delete("/api/me", json={"confirm_email": "student@example.test"})
+        with self.app.app_context():
+            schools, total = public_join_counts()
+            self.assertEqual(total, before_total)
+            self.assertEqual(schools["test"], 1)
+            pending = User(email="new@example.test", school="test", email_verified=False)
+            db.session.add(pending)
+            db.session.commit()
+            self.assertEqual(public_join_counts()[1], 1)
+            pending_id = pending.id
+        with self.client.session_transaction() as saved:
+            saved["user_id"] = pending_id
+        self.client.delete("/api/me", json={"confirm_email": "new@example.test"})
+        with self.app.app_context():
+            self.assertEqual(public_join_counts()[1], 1)
+            legacy = AccountDeletion(school=None, verified=None)
+            db.session.add(legacy)
+            db.session.commit()
+            schools, total = public_join_counts()
+            self.assertEqual(total, 2)
+            self.assertEqual(schools["test"], 1)
 
     def test_wrong_confirmation_does_not_count(self):
         response = self.client.delete("/api/me", json={"confirm_email": "wrong@example.test"})

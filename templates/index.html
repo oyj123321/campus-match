@@ -36,7 +36,7 @@
             <span class="live-dot" aria-hidden="true"></span>
             <span data-i18n="stat.pre">已有</span>
             <strong>{{ total_users }}</strong>
-            <span data-i18n="stat.post">位同学验证加入 · 揭晓时间</span>
+            <span data-i18n="stat.post">位同学注册加入 · 揭晓时间</span>
             <span data-batch="{{ batch_label }}">{{ batch_label }}</span>
         </p>
     </div>
@@ -110,7 +110,7 @@
 </section>
 
 <div class="ed-trust">
-    <p class="ed-trust-label" data-i18n="schools.support">支持学校（已验证人数）：</p>
+    <p class="ed-trust-label" data-i18n="schools.support">支持学校（注册人数）：</p>
     {% set rows = [] %}
     {% for name in schools %}{% set _ = rows.append((school_stats.get(name, 0), name)) %}{% endfor %}
     <ul class="ed-schools">

@@ -708,18 +708,12 @@ def index():
         if user.ready_to_match():
             return redirect(url_for("matches_page"))
         return redirect(url_for("questionnaire_page"))
-    from sqlalchemy import func
-    stats = dict(
-        db.session.query(User.school, func.count(User.id))
-        .filter(User.email_verified == True)
-        .group_by(User.school)
-        .all()
-    )
+    stats, total = public_join_counts()
     return render_template(
         "index.html",
         schools=SCHOOL_DOMAINS,
         school_stats=stats,
-        total_users=sum(stats.values()),
+        total_users=total,
         batch_label=f"每{WEEKDAY_LABELS[BATCH_MATCH_DAY]} {BATCH_MATCH_HOUR}:00",
     )
 
@@ -1710,7 +1704,10 @@ def api_me():
         if not confirm or confirm != (user.email or "").lower():
             return api_err("err.delete_confirm")
         email = user.email
-        db.session.add(AccountDeletion())
+        db.session.add(AccountDeletion(
+            school=user.school if user.email_verified else None,
+            verified=bool(user.email_verified),
+        ))
         _purge_user_account(user)
         db.session.commit()
         session.clear()
@@ -2054,19 +2051,34 @@ def api_admin_nudge_incomplete():
 # 学校信息 API
 # ============================================================
 
+def public_join_counts():
+    """累计完成验证的人数。删号后仍算，首页数字不会因此下降。"""
+    from sqlalchemy import func, or_
+
+    stats = dict(
+        db.session.query(User.school, func.count(User.id))
+        .filter(User.email_verified == True)
+        .group_by(User.school)
+        .all()
+    )
+    deleted = (
+        db.session.query(AccountDeletion.school, func.count(AccountDeletion.id))
+        .filter(or_(AccountDeletion.verified.is_(True), AccountDeletion.verified.is_(None)))
+        .group_by(AccountDeletion.school)
+        .all()
+    )
+    for school, count in deleted:
+        if school:
+            stats[school] = stats.get(school, 0) + int(count)
+    unassigned = sum(int(count) for school, count in deleted if not school)
+    return stats, sum(stats.values()) + unassigned
+
+
 @app.route("/api/school/stats", methods=["GET"])
 def api_school_stats():
-    """获取各学校注册人数统计"""
-    from sqlalchemy import func
-    stats = db.session.query(
-        User.school, func.count(User.id)
-    ).filter(User.email_verified == True).group_by(User.school).all()
-
-    return jsonify({
-        "ok": True,
-        "schools": {school: count for school, count in stats},
-        "total": sum(count for _, count in stats),
-    })
+    """获取各学校累计注册人数。删号后数字不减。"""
+    stats, total = public_join_counts()
+    return jsonify({"ok": True, "schools": stats, "total": total})
 
 
 @app.route("/api/school/tags/<school_name>", methods=["GET"])
@@ -2088,6 +2100,18 @@ def ensure_schema():
     from roommates import ensure_roommate_columns
     ensure_community_columns()
     ensure_roommate_columns()
+    try:
+        deletion_cols = {c["name"] for c in inspect(db.engine).get_columns("account_deletions")}
+    except Exception:
+        deletion_cols = set()
+    if deletion_cols and "school" not in deletion_cols:
+        db.session.execute(text("ALTER TABLE account_deletions ADD COLUMN school VARCHAR(64)"))
+        db.session.commit()
+        print("[CampusMatch] migrated: account_deletions.school")
+    if deletion_cols and "verified" not in deletion_cols:
+        db.session.execute(text("ALTER TABLE account_deletions ADD COLUMN verified BOOLEAN"))
+        db.session.commit()
+        print("[CampusMatch] migrated: account_deletions.verified")
     try:
         user_cols = {c["name"] for c in inspect(db.engine).get_columns("users")}
         match_cols = {c["name"] for c in inspect(db.engine).get_columns("matches")}

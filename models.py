@@ -25,6 +25,8 @@ class AccountDeletion(db.Model):
     __tablename__ = "account_deletions"
     id = db.Column(db.Integer, primary_key=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
+    school = db.Column(db.String(64))
+    verified = db.Column(db.Boolean)
 
 
 class PoolEvent(db.Model):
