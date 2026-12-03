@@ -115,6 +115,13 @@
         }).join(',') + ')';
     }
 
+    function ink(colors, t) {
+        var stops = Array.isArray(colors) ? colors : [colors[0], colors[1]];
+        var x = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+        var i = Math.min(stops.length - 2, Math.floor(x));
+        return mix(stops[i], stops[i + 1], x - i);
+    }
+
     function shifted(pts, amount, widthAt) {
         var out = [];
         for (var i = 0; i < pts.length; i++) {
@@ -147,7 +154,7 @@
             var pts = shifted(spine, (across - 0.5) * 2, widthAt);
             for (var i = 1; i < pts.length; i++) {
                 var t = (i - 0.5) / (pts.length - 1);
-                ctx.strokeStyle = mix(from, to, t);
+                ctx.strokeStyle = ink(from, t);
                 ctx.globalAlpha = alpha * (0.55 + 0.45 * (1 - Math.abs(across - 0.5) * 1.4));
                 ctx.lineWidth = 1.7;
                 ctx.beginPath();
@@ -161,7 +168,7 @@
             var t = n / (spine.length - 1);
             var left = shifted(spine, -1, widthAt)[n];
             var right = shifted(spine, 1, widthAt)[n];
-            ctx.strokeStyle = mix(from, to, t);
+            ctx.strokeStyle = ink(from, t);
             ctx.globalAlpha = alpha * 0.45;
             ctx.beginPath();
             ctx.moveTo(left.x, left.y);
@@ -199,22 +206,18 @@
         var p = function (x, y) { return { x: x, y: y }; };
         var swell = function (t) { return 36 + 78 * Math.sin(Math.max(0, Math.min(1, t)) * Math.PI); };
         var twist = function (t) { return Math.cos((t - 0.08) * Math.PI * 1.35) * 92; };
-        var backFrom = snow ? '#0c3b58' : '#14304a';
-        var backTo = snow ? '#123044' : '#3a1858';
-        var frontFrom = snow ? '#e9fbff' : '#7af6ff';
-        var frontTo = snow ? '#f3d78a' : '#ff4fa8';
         sheet(ctx, [
             [p(-40, 210), p(80, 300), p(240, 40), p(400, 190)],
             [p(400, 190), p(560, 340), p(640, 80), p(800, 160)]
-        ], backFrom, backTo, swell, 0.55);
+        ], ['#06343c', '#3a1048'], null, swell, 0.4);
         sheet(ctx, [
             [p(-60, 70), p(70, 210), p(220, 20), p(360, 150)],
             [p(360, 150), p(500, 280), p(600, 20), p(790, 150)]
-        ], frontFrom, frontTo, twist, 0.92);
+        ], ['#2cf3ea', '#ff2eb8', '#7a2bff'], null, twist, 1);
         if (snow) {
-            ctx.globalAlpha = 0.9;
-            flake(ctx, 36, 168, 18, '#d7f6ff');
-            flake(ctx, 668, 58, 20, '#f6e7b2');
+            ctx.globalAlpha = 0.85;
+            flake(ctx, 36, 168, 16, '#e8fbff');
+            flake(ctx, 668, 58, 18, '#f4f7ff');
             ctx.globalAlpha = 1;
         }
         var img = document.createElement('img');
@@ -233,10 +236,24 @@
 
     function buildCard(data, url, snow) {
         var stage = document.createElement('div');
-        var ground = snow ? '#071018' : THEME.stage;
-        stage.style.cssText = 'position:fixed;left:-4000px;top:0;width:360px;background:' + ground + ';color:' + THEME.ink + ';font-family:"Segoe UI","Microsoft YaHei",sans-serif;';
+        stage.style.cssText = 'position:fixed;left:-4000px;top:0;width:360px;background:#050505;color:' + THEME.ink + ';font-family:"Segoe UI","Microsoft YaHei",sans-serif;';
         var card = document.createElement('div');
-        card.style.cssText = 'position:relative;background:' + ground + ';padding:26px 24px 22px;overflow:hidden;';
+        card.style.cssText = 'position:relative;background:#050505;padding:26px 24px 22px;overflow:hidden;';
+        var wash = document.createElement('canvas');
+        wash.width = 8;
+        wash.height = 640;
+        var washCtx = wash.getContext('2d');
+        var washInk = washCtx.createLinearGradient(0, 0, 0, 640);
+        washInk.addColorStop(0, '#12325c');
+        washInk.addColorStop(0.42, '#0a1830');
+        washInk.addColorStop(1, '#050505');
+        washCtx.fillStyle = washInk;
+        washCtx.fillRect(0, 0, 8, 640);
+        var washImg = document.createElement('img');
+        washImg.alt = '';
+        washImg.src = wash.toDataURL('image/png');
+        washImg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;';
+        card.append(washImg);
 
         var kicker = 'CAMPUSMATCH  ·  ' + t('cm.shareBrand');
         if (snow) kicker = t('cm.shareFest') + '  ·  ' + kicker;
@@ -322,7 +339,7 @@
             var snow = snowOn(data);
             var stage = buildCard(data, planUrl(data.path || '/community'), snow);
             try {
-                var canvas = await html2canvas(stage, { backgroundColor: snow ? '#071018' : THEME.stage, scale: 2, useCORS: true });
+                var canvas = await html2canvas(stage, { backgroundColor: '#050505', scale: 2, useCORS: true });
                 showPreview(canvas.toDataURL('image/png'));
             } catch (e) {
                 window.alert(t('cm.shareFail'));
