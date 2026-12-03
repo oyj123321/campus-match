@@ -1,5 +1,5 @@
-/* 找搭子分享卡：夜场海报。黑底、大标题、一块抽象图形、底角放时间和地点。
-   不含学号和学校邮箱。冰雪节只在左上多一行字。 */
+/* 找搭子分享卡：夜场海报。黑底、大标题压在海报折带上、底角放时间和地点。
+   不含学号和学校邮箱。冰雪节在左上多一行字和一枚细线雪花。 */
 (function () {
     'use strict';
 
@@ -85,97 +85,13 @@
         return '22px';
     }
 
-    function bez(a, b, c, d, t) {
-        var u = 1 - t;
-        return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
-    }
-
-    function chain(segments, steps) {
-        var pts = [];
-        segments.forEach(function (s, index) {
-            for (var i = index ? 1 : 0; i <= steps; i++) {
-                var t = i / steps;
-                pts.push({
-                    x: bez(s[0].x, s[1].x, s[2].x, s[3].x, t),
-                    y: bez(s[0].y, s[1].y, s[2].y, s[3].y, t)
-                });
-            }
+    function loadRibbon() {
+        return new Promise(function (resolve, reject) {
+            var img = new Image();
+            img.onload = function () { resolve(img); };
+            img.onerror = function () { reject(new Error('ribbon')); };
+            img.src = '/static/brand/night-ribbon.png';
         });
-        return pts;
-    }
-
-    function mix(a, b, t) {
-        function part(hex) {
-            return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
-        }
-        var from = part(a);
-        var to = part(b);
-        return 'rgb(' + from.map(function (v, i) {
-            return Math.round(v + (to[i] - v) * t);
-        }).join(',') + ')';
-    }
-
-    function ink(colors, t) {
-        var stops = Array.isArray(colors) ? colors : [colors[0], colors[1]];
-        var x = Math.max(0, Math.min(1, t)) * (stops.length - 1);
-        var i = Math.min(stops.length - 2, Math.floor(x));
-        return mix(stops[i], stops[i + 1], x - i);
-    }
-
-    function shifted(pts, amount, widthAt) {
-        var out = [];
-        for (var i = 0; i < pts.length; i++) {
-            var prev = pts[Math.max(0, i - 1)];
-            var next = pts[Math.min(pts.length - 1, i + 1)];
-            var dx = next.x - prev.x;
-            var dy = next.y - prev.y;
-            var len = Math.hypot(dx, dy) || 1;
-            var t = i / (pts.length - 1);
-            var dist = amount * widthAt(t);
-            out.push({ x: pts[i].x + (-dy / len) * dist, y: pts[i].y + (dx / len) * dist });
-        }
-        return out;
-    }
-
-    function trace(ctx, pts) {
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-        ctx.stroke();
-    }
-
-    function sheet(ctx, segments, from, to, widthAt, alpha) {
-        var spine = chain(segments, 42);
-        var lines = 32;
-        ctx.lineCap = 'butt';
-        ctx.lineJoin = 'round';
-        for (var k = 0; k < lines; k++) {
-            var across = k / (lines - 1);
-            var pts = shifted(spine, (across - 0.5) * 2, widthAt);
-            for (var i = 1; i < pts.length; i++) {
-                var t = (i - 0.5) / (pts.length - 1);
-                ctx.strokeStyle = ink(from, t);
-                ctx.globalAlpha = alpha * (0.55 + 0.45 * (1 - Math.abs(across - 0.5) * 1.4));
-                ctx.lineWidth = 1.7;
-                ctx.beginPath();
-                ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
-                ctx.lineTo(pts[i].x, pts[i].y);
-                ctx.stroke();
-            }
-        }
-        ctx.lineWidth = 1;
-        for (var n = 4; n < spine.length - 2; n += 3) {
-            var t = n / (spine.length - 1);
-            var left = shifted(spine, -1, widthAt)[n];
-            var right = shifted(spine, 1, widthAt)[n];
-            ctx.strokeStyle = ink(from, t);
-            ctx.globalAlpha = alpha * 0.45;
-            ctx.beginPath();
-            ctx.moveTo(left.x, left.y);
-            ctx.lineTo(right.x, right.y);
-            ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
     }
 
     function flake(ctx, x, y, radius, color) {
@@ -198,28 +114,12 @@
         ctx.restore();
     }
 
-    function shape(snow) {
+    function shape(snow, source) {
         var canvas = document.createElement('canvas');
         canvas.width = 720;
-        canvas.height = 340;
+        canvas.height = Math.round(720 * source.height / source.width);
         var ctx = canvas.getContext('2d');
-        var p = function (x, y) { return { x: x, y: y }; };
-        var swell = function (t) { return 36 + 78 * Math.sin(Math.max(0, Math.min(1, t)) * Math.PI); };
-        var twist = function (t) { return Math.cos((t - 0.08) * Math.PI * 1.35) * 92; };
-        sheet(ctx, [
-            [p(-40, 210), p(80, 300), p(240, 40), p(400, 190)],
-            [p(400, 190), p(560, 340), p(640, 80), p(800, 160)]
-        ], ['#06343c', '#3a1048'], null, swell, 0.4);
-        sheet(ctx, [
-            [p(-60, 70), p(70, 210), p(220, 20), p(360, 150)],
-            [p(360, 150), p(500, 280), p(600, 20), p(790, 150)]
-        ], ['#2cf3ea', '#ff2eb8', '#7a2bff'], null, twist, 1);
-        if (snow) {
-            ctx.globalAlpha = 0.85;
-            flake(ctx, 36, 168, 16, '#e8fbff');
-            flake(ctx, 668, 58, 18, '#f4f7ff');
-            ctx.globalAlpha = 1;
-        }
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
         var img = document.createElement('img');
         img.alt = '';
         img.src = canvas.toDataURL('image/png');
@@ -234,7 +134,7 @@
         return node;
     }
 
-    function buildCard(data, url, snow) {
+    function buildCard(data, url, snow, ribbon) {
         var stage = document.createElement('div');
         stage.style.cssText = 'position:fixed;left:-4000px;top:0;width:360px;background:#050505;color:' + THEME.ink + ';font-family:"Segoe UI","Microsoft YaHei",sans-serif;';
         var card = document.createElement('div');
@@ -259,14 +159,25 @@
         if (snow) kicker = t('cm.shareFest') + '  ·  ' + kicker;
         card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 22px;font-size:11px;letter-spacing:.16em;color:' + (snow ? '#d7f4ff' : THEME.sub) + ';', kicker));
 
-        var title = textEl('h2', 'position:relative;z-index:2;margin:0;font-size:' + titleSize(data.title) + ';line-height:1.02;font-weight:800;letter-spacing:-0.03em;word-break:break-word;', data.title);
+        var title = textEl('h2', 'position:relative;z-index:2;margin:0;font-size:' + titleSize(data.title) + ';line-height:1.02;font-weight:800;letter-spacing:-0.03em;word-break:break-word;text-shadow:0 2px 18px #050505;', data.title);
         var cat = textEl('p', 'position:relative;z-index:2;margin:10px 0 0;font-size:13px;letter-spacing:.16em;color:#f7f7f5;text-shadow:0 2px 10px #0c0c0f;', data.category || '');
         card.append(title, cat);
 
         var art = document.createElement('div');
-        art.style.cssText = 'position:relative;z-index:1;margin:-78px -24px -28px;';
-        art.append(shape(snow));
+        art.style.cssText = 'position:relative;z-index:1;margin:16px -24px 8px;';
+        art.append(shape(snow, ribbon));
         card.append(art);
+        if (snow) {
+            var mark = document.createElement('canvas');
+            mark.width = 64;
+            mark.height = 64;
+            flake(mark.getContext('2d'), 32, 34, 16, '#e8fbff');
+            var markImg = document.createElement('img');
+            markImg.alt = '';
+            markImg.src = mark.toDataURL('image/png');
+            markImg.style.cssText = 'position:absolute;right:18px;top:20px;width:28px;height:28px;z-index:3;';
+            card.append(markImg);
+        }
 
         var facts = document.createElement('div');
         facts.style.cssText = 'position:relative;z-index:2;';
@@ -337,7 +248,8 @@
         var data = JSON.parse(node.textContent);
         button.addEventListener('click', async function () {
             var snow = snowOn(data);
-            var stage = buildCard(data, planUrl(data.path || '/community'), snow);
+            var ribbon = await loadRibbon();
+            var stage = buildCard(data, planUrl(data.path || '/community'), snow, ribbon);
             try {
                 var canvas = await html2canvas(stage, { backgroundColor: '#050505', scale: 2, useCORS: true });
                 showPreview(canvas.toDataURL('image/png'));
