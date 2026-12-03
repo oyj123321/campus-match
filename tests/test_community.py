@@ -139,6 +139,7 @@ class CommunityTests(unittest.TestCase):
         page = self.client.get(f"/community/posts/{live.id}").get_data(as_text=True)
         self.assertIn("分享卡片", page)
         self.assertIn(f"/community/posts/{live.id}", page)
+        self.assertRegex(page, r'"festival":\s*(true|false)')
         self.assertNotIn("bc1234567@um.edu.mo", page)
         self.assertNotIn("bc1234567", page)
         self.assertIn("同学", page)

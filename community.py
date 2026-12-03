@@ -8,7 +8,7 @@ from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 
 from admin_dashboard import _admin_signed_in, _csrf_token, _valid_csrf
-from config import SCHOOL_DOMAINS
+from config import SCHOOL_DOMAINS, festival_christmas_active
 from models import (db, User, CommunityEntry as Entry, CommunityMember as Member,
                     CommunityReaction as Reaction, CommunityReport as Report,
                     CommunityBan as Ban, CommunityLimit as Limit, CommunityAudit as Audit)
@@ -265,6 +265,7 @@ def share_card(post, going_count):
         "host": public_name(post.author, post.anonymous),
         "school": "" if post.anonymous else (post.school or ""),
         "path": f"/community/posts/{post.id}",
+        "festival": festival_christmas_active(),
     }
 
 
