@@ -96,10 +96,11 @@
 
     function shape(source) {
         var canvas = document.createElement('canvas');
-        canvas.width = 720;
-        canvas.height = Math.round(720 * source.height / source.width);
+        canvas.width = source.naturalWidth || source.width;
+        canvas.height = source.naturalHeight || source.height;
         var ctx = canvas.getContext('2d');
-        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(source, 0, 0);
         var img = document.createElement('img');
         img.alt = '';
         img.src = canvas.toDataURL('image/png');
@@ -137,14 +138,14 @@
 
         var kicker = 'CAMPUSMATCH  ·  ' + t('cm.shareBrand');
         if (snow) kicker = t('cm.shareFest') + '  ·  ' + kicker;
-        card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 22px;font-size:11px;letter-spacing:.16em;color:' + (snow ? '#d7f4ff' : THEME.sub) + ';', kicker));
+        card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 14px;font-size:11px;letter-spacing:.16em;color:' + (snow ? '#d7f4ff' : THEME.sub) + ';', kicker));
 
         var title = textEl('h2', 'position:relative;z-index:2;margin:0;font-size:' + titleSize(data.title) + ';line-height:1.02;font-weight:800;letter-spacing:-0.03em;word-break:break-word;text-shadow:0 2px 18px #050505;', data.title);
-        var cat = textEl('p', 'position:relative;z-index:2;margin:8px 0 0;font-size:13px;letter-spacing:.12em;color:' + THEME.sub + ';', data.category || '');
+        var cat = textEl('p', 'position:relative;z-index:2;margin:6px 0 0;font-size:13px;letter-spacing:.08em;color:' + THEME.sub + ';', data.category || '');
         card.append(title, cat);
 
         var art = document.createElement('div');
-        art.style.cssText = 'position:relative;z-index:1;margin:18px -4px 14px;';
+        art.style.cssText = 'position:relative;z-index:1;margin:10px 0 12px;';
         art.append(shape(ribbon));
         card.append(art);
 
