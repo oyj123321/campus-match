@@ -221,31 +221,31 @@
         card.append(art);
 
         var facts = document.createElement('div');
-        facts.style.cssText = 'position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;';
+        facts.style.cssText = 'position:relative;z-index:2;';
+        var head = document.createElement('div');
+        head.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;gap:16px;';
+        if (data.when) head.append(textEl('p', 'margin:0;flex:1;min-width:0;font-size:28px;line-height:1.15;font-weight:800;word-break:break-word;', data.when));
+        if (data.place) head.append(textEl('p', 'margin:0;max-width:46%;text-align:right;font-size:28px;line-height:1.15;font-weight:800;word-break:break-word;', data.place));
+        var body = document.createElement('div');
+        body.style.cssText = 'display:flex;justify-content:space-between;align-items:stretch;gap:16px;margin-top:16px;';
         var left = document.createElement('div');
-        left.style.cssText = 'min-width:0;flex:1;';
-        var corners = document.createElement('div');
-        corners.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 12px;';
-        corners.append(
-            textEl('p', 'margin:0;font-size:22px;line-height:1.2;font-weight:700;word-break:break-word;', data.when || ''),
-            textEl('p', 'margin:0;max-width:46%;text-align:right;font-size:18px;line-height:1.25;font-weight:700;word-break:break-word;', data.place || '')
-        );
-        card.append(corners);
+        left.style.cssText = 'min-width:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;';
         var extra = [data.fee, (data.seats || '') + ' ' + t('cm.people'), data.who].filter(Boolean).join('  ·  ');
-        if (extra) left.append(textEl('p', 'margin:0;font-size:13px;color:' + THEME.sub + ';', extra));
+        if (extra) left.append(textEl('p', 'margin:0;font-size:18px;line-height:1.35;color:' + THEME.sub + ';', extra));
         var host = [data.host, data.school].filter(Boolean).join('  ·  ');
-        if (host) left.append(textEl('p', 'margin:8px 0 0;font-size:13px;color:' + THEME.muted + ';', host));
+        if (host) left.append(textEl('p', 'margin:0;font-size:18px;line-height:1.35;color:#f7f7f5;', host));
+        left.append(textEl('p', 'margin:0;font-size:15px;letter-spacing:.08em;color:' + THEME.sub + ';', t('cm.shareCta')));
         var right = document.createElement('div');
         right.style.cssText = 'text-align:right;flex:none;';
         var qr = document.createElement('img');
         qr.alt = '';
-        qr.width = 86;
-        qr.height = 86;
+        qr.width = 92;
+        qr.height = 92;
         qr.src = qrDataUrl(url);
-        qr.style.cssText = 'width:86px;height:86px;background:#fff;display:inline-block;';
-        var scan = textEl('p', 'margin:6px 0 0;font-size:11px;letter-spacing:.14em;color:' + THEME.sub + ';', t('cm.shareCta'));
-        right.append(qr, scan);
-        facts.append(left, right);
+        qr.style.cssText = 'width:92px;height:92px;background:#fff;display:inline-block;';
+        right.append(qr);
+        body.append(left, right);
+        facts.append(head, body);
         card.append(facts);
         stage.append(card);
         document.body.append(stage);
