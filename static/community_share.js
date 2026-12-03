@@ -1,48 +1,28 @@
-/* 找搭子分享卡：公开信息 + 这一局的二维码。不含学号和学校邮箱。
-   冰雪节开启时换成冰川蓝和鎏金；节日结束后仍是米白卡片。 */
+/* 找搭子分享卡：夜场海报。黑底、大标题、一块抽象图形、底角放时间和地点。
+   不含学号和学校邮箱。冰雪节只在左上多一行字。 */
 (function () {
     'use strict';
 
-    var PLAIN = {
-        stage: '#f4eee3',
-        card: '#f4eee3',
-        ink: '#141413',
-        sub: '#3c3832',
-        gold: '#8a5a2b',
-        line: 'rgba(20,20,19,.12)',
-        qrPaper: '#fffdf8',
-        qrInk: '#141413',
-        veil: 'rgba(20,20,19,.55)',
-        hint: '#5c5850',
-        saveBg: '#141413',
-        saveInk: '#f4eee3',
-        closeBorder: 'rgba(20,20,19,.18)'
-    };
-    var SNOW = {
-        stage: '#0e3a6e',
-        card: '#f4fbff',
-        ink: '#0f2b48',
-        sub: '#35587a',
-        gold: '#b45309',
-        line: 'rgba(56,189,248,.45)',
+    var THEME = {
+        stage: '#0c0c0f',
+        card: '#111113',
+        ink: '#f7f7f5',
+        sub: 'rgba(247,247,245,.72)',
+        muted: 'rgba(247,247,245,.55)',
         qrPaper: '#ffffff',
-        qrInk: '#0f2b48',
-        veil: 'rgba(14,42,92,.62)',
-        hint: '#35587a',
-        saveBg: '#e11d48',
-        saveInk: '#fef9c3',
-        closeBorder: 'rgba(14,58,110,.28)',
-        band: '#123f78',
-        badge: '#e11d48',
-        badgeInk: '#fef9c3',
-        badgeEdge: '#fde047'
+        qrInk: '#111113',
+        veil: 'rgba(0,0,0,.72)',
+        hint: 'rgba(247,247,245,.72)',
+        saveBg: '#f7f7f5',
+        saveInk: '#111113',
+        closeBorder: 'rgba(247,247,245,.28)'
     };
 
     function t(key) {
         var value = (typeof window.t === 'function') ? window.t(key) : key;
         return value && value !== key ? value : ({
             'cm.shareBrand': '找搭子',
-            'cm.shareCta': '扫码加入这场局',
+            'cm.shareCta': '扫码加入',
             'cm.people': '人',
             'cm.shareReady': '卡片已生成',
             'cm.shareHint': '保存图片后发到微信或群里。卡片上没有学号和学校邮箱。',
@@ -75,7 +55,7 @@
         return base.replace(/\/$/, '') + path;
     }
 
-    function qrDataUrl(targetUrl, theme) {
+    function qrDataUrl(targetUrl) {
         if (typeof qrcode !== 'function') return '';
         var qr = qrcode(0, 'M');
         qr.addData(targetUrl);
@@ -86,9 +66,9 @@
         canvas.width = count * cell;
         canvas.height = count * cell;
         var ctx = canvas.getContext('2d');
-        ctx.fillStyle = theme.qrPaper;
+        ctx.fillStyle = THEME.qrPaper;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = theme.qrInk;
+        ctx.fillStyle = THEME.qrInk;
         for (var r = 0; r < count; r++) {
             for (var c = 0; c < count; c++) {
                 if (qr.isDark(r, c)) ctx.fillRect(c * cell, r * cell, cell, cell);
@@ -97,132 +77,116 @@
         return canvas.toDataURL('image/png');
     }
 
-    function loadImage(src) {
-        return new Promise(function (resolve) {
-            var img = new Image();
-            img.onload = function () { resolve(img); };
-            img.onerror = function () { resolve(null); };
-            img.src = src;
-        });
+    function titleSize(text) {
+        var n = String(text || '').length;
+        if (n <= 6) return '54px';
+        if (n <= 12) return '38px';
+        if (n <= 24) return '28px';
+        return '22px';
     }
 
-    function line(value, theme) {
-        if (!value) return null;
-        var row = document.createElement('p');
-        row.style.margin = '0 0 6px';
-        row.style.fontSize = '14px';
-        row.style.lineHeight = '1.5';
-        row.style.color = theme.sub;
-        row.textContent = value;
-        return row;
+    function shape() {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 360 300');
+        svg.setAttribute('width', '360');
+        svg.setAttribute('height', '300');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText = 'display:block;width:100%;height:250px;';
+        svg.innerHTML =
+            '<defs>'
+            + '<linearGradient id="cm-a" x1="0" y1="0" x2="1" y2="1">'
+            + '<stop offset="0" stop-color="#7af0ff"/><stop offset="1" stop-color="#2ad4c5"/>'
+            + '</linearGradient>'
+            + '<linearGradient id="cm-b" x1="1" y1="0" x2="0" y2="1">'
+            + '<stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#7c4dff"/>'
+            + '</linearGradient>'
+            + '</defs>'
+            + '<path fill="url(#cm-a)" d="M18 168C58 36 168 8 228 78c48 56 18 132-62 118-58-10-118 28-148-28z"/>'
+            + '<path fill="url(#cm-b)" opacity=".92" d="M168 28c78-24 168 36 148 118-18 74-118 92-156 28-28-48-46-92 8-146z"/>';
+        return svg;
     }
 
-    function buildCard(data, url, theme, snow) {
+    function textEl(tag, css, value) {
+        var node = document.createElement(tag);
+        node.style.cssText = css;
+        node.textContent = value || '';
+        return node;
+    }
+
+    function buildCard(data, url, snow) {
         var stage = document.createElement('div');
-        stage.style.cssText = 'position:fixed;left:-4000px;top:0;width:360px;background:' + theme.stage + ';color:' + theme.ink + ';font-family:"Segoe UI","Microsoft YaHei",sans-serif;';
+        stage.style.cssText = 'position:fixed;left:-4000px;top:0;width:360px;background:' + THEME.stage + ';color:' + THEME.ink + ';font-family:"Segoe UI","Microsoft YaHei",sans-serif;';
         var card = document.createElement('div');
-        card.style.cssText = 'margin:' + (snow ? '12px' : '0') + ';background:' + theme.card + ';border-radius:' + (snow ? '18px' : '0') + ';overflow:hidden;';
+        card.style.cssText = 'position:relative;background:' + THEME.card + ';padding:26px 24px 22px;overflow:hidden;';
 
-        if (snow) {
-            var band = document.createElement('div');
-            band.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 14px;background:' + theme.band + ';';
-            var brandWrap = document.createElement('div');
-            var brand = document.createElement('p');
-            brand.style.cssText = 'margin:0 0 8px;font-size:12px;letter-spacing:.12em;color:#fde047;';
-            brand.textContent = 'CampusMatch  ·  ' + t('cm.shareBrand');
-            var badge = document.createElement('p');
-            badge.style.cssText = 'display:inline-block;margin:0;padding:3px 10px 2px;border-radius:999px;background:' + theme.badge + ';color:' + theme.badgeInk + ';border:1.5px solid ' + theme.badgeEdge + ';font-size:12px;letter-spacing:.06em;';
-            badge.textContent = t('cm.shareFest');
-            brandWrap.append(brand, badge);
-            var flake = document.createElement('img');
-            flake.alt = '';
-            flake.width = 52;
-            flake.height = 52;
-            flake.src = '/static/festival/christmas/3d-snowflake.png';
-            flake.style.cssText = 'width:52px;height:52px;object-fit:contain;';
-            band.append(brandWrap, flake);
-            card.append(band);
-        }
+        var kicker = 'CAMPUSMATCH  ·  ' + t('cm.shareBrand');
+        if (snow) kicker = t('cm.shareFest') + '  ·  ' + kicker;
+        card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 22px;font-size:11px;letter-spacing:.16em;color:' + THEME.sub + ';', kicker));
 
-        var body = document.createElement('div');
-        body.style.cssText = 'padding:' + (snow ? '18px 20px 8px' : '28px 26px 8px') + ';';
-        if (!snow) {
-            var plainBrand = document.createElement('p');
-            plainBrand.style.cssText = 'margin:0 0 14px;font-size:12px;letter-spacing:.14em;color:' + theme.gold + ';';
-            plainBrand.textContent = 'CampusMatch  ·  ' + t('cm.shareBrand');
-            body.append(plainBrand);
-        }
-        var title = document.createElement('h2');
-        title.style.cssText = 'margin:0 0 8px;font-size:26px;line-height:1.35;font-weight:700;color:' + theme.ink + ';';
-        title.textContent = data.title || '';
-        var cat = document.createElement('p');
-        cat.style.cssText = 'margin:0 0 16px;font-size:13px;color:' + theme.gold + ';';
-        cat.textContent = data.category || '';
-        body.append(title, cat);
-        [data.when, data.place, data.who, data.fee, (data.seats || '') + ' ' + t('cm.people')].forEach(function (value) {
-            var row = line(value, theme);
-            if (row) body.append(row);
-        });
-        var host = document.createElement('p');
-        host.style.cssText = 'margin:14px 0 0;font-size:14px;color:' + theme.ink + ';';
-        host.textContent = [data.host, data.school].filter(Boolean).join(' · ');
-        body.append(host);
-        card.append(body);
+        var title = textEl('h2', 'position:relative;z-index:2;margin:0;font-size:' + titleSize(data.title) + ';line-height:1.02;font-weight:800;letter-spacing:-0.03em;word-break:break-word;', data.title);
+        var cat = textEl('p', 'position:relative;z-index:2;margin:12px 0 0;font-size:14px;letter-spacing:.12em;color:' + THEME.sub + ';', data.category || '');
+        card.append(title, cat);
 
-        var foot = document.createElement('div');
-        foot.style.cssText = 'display:flex;align-items:center;gap:12px;margin:14px ' + (snow ? '18px' : '26px') + ' 18px;padding-top:14px;border-top:1px solid ' + theme.line + ';';
-        if (snow) {
-            var penguin = document.createElement('img');
-            penguin.alt = '';
-            penguin.width = 54;
-            penguin.height = 54;
-            penguin.src = '/static/festival/christmas/3d-penguin.png';
-            penguin.style.cssText = 'width:54px;height:54px;object-fit:contain;flex:none;';
-            foot.append(penguin);
-        }
-        var cta = document.createElement('p');
-        cta.style.cssText = 'margin:0;flex:1;font-size:15px;font-weight:650;line-height:1.45;color:' + theme.ink + ';';
-        cta.textContent = t('cm.shareCta');
-        var img = document.createElement('img');
-        img.alt = '';
-        img.width = 96;
-        img.height = 96;
-        img.src = qrDataUrl(url, theme);
-        img.style.cssText = 'width:96px;height:96px;background:' + theme.qrPaper + ';flex:none;';
-        foot.append(cta, img);
-        card.append(foot);
+        var art = document.createElement('div');
+        art.style.cssText = 'position:relative;z-index:1;margin:-92px -24px -12px;';
+        art.append(shape());
+        card.append(art);
+
+        var facts = document.createElement('div');
+        facts.style.cssText = 'position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;';
+        var left = document.createElement('div');
+        left.style.cssText = 'min-width:0;flex:1;';
+        var corners = document.createElement('div');
+        corners.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 16px;';
+        corners.append(
+            textEl('p', 'margin:0;font-size:22px;line-height:1.2;font-weight:700;word-break:break-word;', data.when || ''),
+            textEl('p', 'margin:0;max-width:46%;text-align:right;font-size:18px;line-height:1.25;font-weight:700;word-break:break-word;', data.place || '')
+        );
+        card.append(corners);
+        var extra = [data.fee, (data.seats || '') + ' ' + t('cm.people'), data.who].filter(Boolean).join('  ·  ');
+        if (extra) left.append(textEl('p', 'margin:0;font-size:13px;color:' + THEME.sub + ';', extra));
+        var host = [data.host, data.school].filter(Boolean).join('  ·  ');
+        if (host) left.append(textEl('p', 'margin:8px 0 0;font-size:13px;color:' + THEME.muted + ';', host));
+        var right = document.createElement('div');
+        right.style.cssText = 'text-align:right;flex:none;';
+        var qr = document.createElement('img');
+        qr.alt = '';
+        qr.width = 86;
+        qr.height = 86;
+        qr.src = qrDataUrl(url);
+        qr.style.cssText = 'width:86px;height:86px;background:#fff;display:inline-block;';
+        var scan = textEl('p', 'margin:6px 0 0;font-size:11px;letter-spacing:.14em;color:' + THEME.sub + ';', t('cm.shareCta'));
+        right.append(qr, scan);
+        facts.append(left, right);
+        card.append(facts);
         stage.append(card);
         document.body.append(stage);
         return stage;
     }
 
-    function showPreview(dataUrl, theme) {
+    function showPreview(dataUrl) {
         var old = document.getElementById('cm-share-preview');
         if (old) old.remove();
         var root = document.createElement('div');
         root.id = 'cm-share-preview';
-        root.style.cssText = 'position:fixed;inset:0;z-index:80;background:' + theme.veil + ';display:flex;align-items:center;justify-content:center;padding:20px;';
+        root.style.cssText = 'position:fixed;inset:0;z-index:80;background:' + THEME.veil + ';display:flex;align-items:center;justify-content:center;padding:20px;';
         var panel = document.createElement('div');
-        panel.style.cssText = 'background:' + theme.card + ';color:' + theme.ink + ';border-radius:16px;padding:18px;max-width:420px;width:100%;';
-        var heading = document.createElement('h3');
-        heading.style.margin = '0 0 8px';
-        heading.textContent = t('cm.shareReady');
-        var hint = document.createElement('p');
-        hint.style.cssText = 'margin:0 0 12px;color:' + theme.hint + ';font-size:13px;line-height:1.6;';
-        hint.textContent = t('cm.shareHint');
+        panel.style.cssText = 'background:#16161a;color:' + THEME.ink + ';border-radius:16px;padding:18px;max-width:420px;width:100%;';
+        var heading = textEl('h3', 'margin:0 0 8px;font-size:18px;', t('cm.shareReady'));
+        var hint = textEl('p', 'margin:0 0 12px;color:' + THEME.hint + ';font-size:13px;line-height:1.6;', t('cm.shareHint'));
         var image = document.createElement('img');
         image.src = dataUrl;
         image.alt = t('cm.share');
-        image.style.cssText = 'width:100%;height:auto;border-radius:12px;';
+        image.style.cssText = 'width:100%;height:auto;border-radius:8px;';
         var save = document.createElement('a');
         save.href = dataUrl;
         save.download = 'campusmatch-plan.png';
         save.textContent = t('cm.shareSave');
-        save.style.cssText = 'display:inline-block;margin-top:12px;padding:9px 15px;background:' + theme.saveBg + ';color:' + theme.saveInk + ';border-radius:8px;text-decoration:none;';
+        save.style.cssText = 'display:inline-block;margin-top:12px;padding:9px 15px;background:' + THEME.saveBg + ';color:' + THEME.saveInk + ';border-radius:8px;text-decoration:none;';
         var close = document.createElement('button');
         close.type = 'button';
         close.textContent = '关闭';
-        close.style.cssText = 'margin:12px 0 0 8px;padding:9px 15px;border:1px solid ' + theme.closeBorder + ';background:transparent;border-radius:8px;color:' + theme.ink + ';';
+        close.style.cssText = 'margin:12px 0 0 8px;padding:9px 15px;border:1px solid ' + THEME.closeBorder + ';background:transparent;border-radius:8px;color:' + THEME.ink + ';';
         close.addEventListener('click', function () { root.remove(); });
         root.addEventListener('click', function (event) { if (event.target === root) root.remove(); });
         panel.append(heading, hint, image, save, close);
@@ -236,19 +200,10 @@
         if (!button || !node || typeof html2canvas !== 'function') return;
         var data = JSON.parse(node.textContent);
         button.addEventListener('click', async function () {
-            var snow = snowOn(data);
-            var theme = snow ? SNOW : PLAIN;
-            var url = planUrl(data.path || '/community');
-            if (snow) {
-                await Promise.all([
-                    loadImage('/static/festival/christmas/3d-snowflake.png'),
-                    loadImage('/static/festival/christmas/3d-penguin.png')
-                ]);
-            }
-            var stage = buildCard(data, url, theme, snow);
+            var stage = buildCard(data, planUrl(data.path || '/community'), snowOn(data));
             try {
-                var canvas = await html2canvas(stage, { backgroundColor: theme.stage, scale: 2, useCORS: true });
-                showPreview(canvas.toDataURL('image/png'), theme);
+                var canvas = await html2canvas(stage, { backgroundColor: THEME.stage, scale: 2, useCORS: true });
+                showPreview(canvas.toDataURL('image/png'));
             } catch (e) {
                 window.alert(t('cm.shareFail'));
             } finally {
