@@ -60,7 +60,7 @@
         var qr = qrcode(0, 'M');
         qr.addData(targetUrl);
         qr.make();
-        var cell = 12;
+        var cell = 20;
         var count = qr.getModuleCount();
         var canvas = document.createElement('canvas');
         canvas.width = count * cell;
@@ -221,7 +221,9 @@
             var ribbon = await loadRibbon();
             var stage = buildCard(data, planUrl(data.path || '/community'), snow, ribbon);
             try {
-                var canvas = await html2canvas(stage, { backgroundColor: '#050505', scale: 4, useCORS: true });
+                var height = stage.offsetHeight || 640;
+                var scale = Math.max(3, Math.min(6, Math.floor(4096 / height)));
+                var canvas = await html2canvas(stage, { backgroundColor: '#050505', scale: scale, useCORS: true });
                 showPreview(canvas.toDataURL('image/png'));
             } catch (e) {
                 window.alert(t('cm.shareFail'));
