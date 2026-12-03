@@ -25,7 +25,7 @@
             'cm.shareCta': '扫码加入',
             'cm.people': '人',
             'cm.shareReady': '卡片已生成',
-            'cm.shareHint': '保存图片后发到微信或群里。卡片上没有学号和学校邮箱。',
+            'cm.shareHint': '保存图片后发给你的朋友吧。卡片上没有学号和学校邮箱。',
             'cm.shareSave': '保存图片',
             'cm.shareFail': '卡片没生成，请再试一次',
             'cm.shareFest': '欢乐冰雪节'
