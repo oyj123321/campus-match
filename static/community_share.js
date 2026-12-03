@@ -1,5 +1,5 @@
-/* 找搭子分享卡：夜场海报。黑底、大标题压在海报折带上、底角放时间和地点。
-   不含学号和学校邮箱。冰雪节在左上多一行字和一枚细线雪花。 */
+/* 找搭子分享卡：夜场海报。黑底、大标题、一条色面折带、底角放时间和地点。
+   不含学号和学校邮箱。冰雪节只在左上多一行字。 */
 (function () {
     'use strict';
 
@@ -94,27 +94,7 @@
         });
     }
 
-    function flake(ctx, x, y, radius, color) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.6;
-        ctx.lineCap = 'round';
-        for (var i = 0; i < 6; i++) {
-            ctx.rotate(Math.PI / 3);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(0, -radius);
-            ctx.moveTo(0, -radius * 0.48);
-            ctx.lineTo(radius * 0.22, -radius * 0.68);
-            ctx.moveTo(0, -radius * 0.48);
-            ctx.lineTo(-radius * 0.22, -radius * 0.68);
-            ctx.stroke();
-        }
-        ctx.restore();
-    }
-
-    function shape(snow, source) {
+    function shape(source) {
         var canvas = document.createElement('canvas');
         canvas.width = 720;
         canvas.height = Math.round(720 * source.height / source.width);
@@ -160,24 +140,13 @@
         card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 22px;font-size:11px;letter-spacing:.16em;color:' + (snow ? '#d7f4ff' : THEME.sub) + ';', kicker));
 
         var title = textEl('h2', 'position:relative;z-index:2;margin:0;font-size:' + titleSize(data.title) + ';line-height:1.02;font-weight:800;letter-spacing:-0.03em;word-break:break-word;text-shadow:0 2px 18px #050505;', data.title);
-        var cat = textEl('p', 'position:relative;z-index:2;margin:10px 0 0;font-size:13px;letter-spacing:.16em;color:#f7f7f5;text-shadow:0 2px 10px #0c0c0f;', data.category || '');
+        var cat = textEl('p', 'position:relative;z-index:2;margin:8px 0 0;font-size:13px;letter-spacing:.12em;color:' + THEME.sub + ';', data.category || '');
         card.append(title, cat);
 
         var art = document.createElement('div');
-        art.style.cssText = 'position:relative;z-index:1;margin:16px -24px 8px;';
-        art.append(shape(snow, ribbon));
+        art.style.cssText = 'position:relative;z-index:1;margin:18px -4px 14px;';
+        art.append(shape(ribbon));
         card.append(art);
-        if (snow) {
-            var mark = document.createElement('canvas');
-            mark.width = 64;
-            mark.height = 64;
-            flake(mark.getContext('2d'), 32, 34, 16, '#e8fbff');
-            var markImg = document.createElement('img');
-            markImg.alt = '';
-            markImg.src = mark.toDataURL('image/png');
-            markImg.style.cssText = 'position:absolute;right:18px;top:20px;width:28px;height:28px;z-index:3;';
-            card.append(markImg);
-        }
 
         var facts = document.createElement('div');
         facts.style.cssText = 'position:relative;z-index:2;';
