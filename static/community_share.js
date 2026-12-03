@@ -85,25 +85,109 @@
         return '22px';
     }
 
+    function bez(a, b, c, d, t) {
+        var u = 1 - t;
+        return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+    }
+
+    function chain(segments, steps) {
+        var pts = [];
+        segments.forEach(function (s, index) {
+            for (var i = index ? 1 : 0; i <= steps; i++) {
+                var t = i / steps;
+                pts.push({
+                    x: bez(s[0].x, s[1].x, s[2].x, s[3].x, t),
+                    y: bez(s[0].y, s[1].y, s[2].y, s[3].y, t)
+                });
+            }
+        });
+        return pts;
+    }
+
+    function mix(a, b, t) {
+        function part(hex) {
+            return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+        }
+        var from = part(a);
+        var to = part(b);
+        return 'rgb(' + from.map(function (v, i) {
+            return Math.round(v + (to[i] - v) * t);
+        }).join(',') + ')';
+    }
+
+    function along(pts, t) {
+        var pinch = 0.42 + 0.58 * Math.sin(Math.max(0, Math.min(1, t)) * Math.PI);
+        return pinch;
+    }
+
+    function shifted(pts, amount) {
+        var out = [];
+        for (var i = 0; i < pts.length; i++) {
+            var prev = pts[Math.max(0, i - 1)];
+            var next = pts[Math.min(pts.length - 1, i + 1)];
+            var dx = next.x - prev.x;
+            var dy = next.y - prev.y;
+            var len = Math.hypot(dx, dy) || 1;
+            var t = i / (pts.length - 1);
+            var dist = amount * along(pts, t);
+            out.push({ x: pts[i].x + (-dy / len) * dist, y: pts[i].y + (dx / len) * dist });
+        }
+        return out;
+    }
+
+    function trace(ctx, pts) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.stroke();
+    }
+
+    function sheet(ctx, segments, from, to) {
+        var spine = chain(segments, 36);
+        var lines = 34;
+        var half = 78;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (var k = 0; k < lines; k++) {
+            var u = k / (lines - 1);
+            ctx.strokeStyle = mix(from, to, u);
+            ctx.globalAlpha = 0.82;
+            ctx.lineWidth = 1.35;
+            trace(ctx, shifted(spine, (u - 0.5) * 2 * half));
+        }
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#ffffff';
+        for (var i = 3; i < spine.length - 1; i += 4) {
+            var left = shifted(spine, -half)[i];
+            var right = shifted(spine, half)[i];
+            ctx.beginPath();
+            ctx.moveTo(left.x, left.y);
+            ctx.lineTo(right.x, right.y);
+            ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+    }
+
     function shape() {
-        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 360 300');
-        svg.setAttribute('width', '360');
-        svg.setAttribute('height', '300');
-        svg.setAttribute('aria-hidden', 'true');
-        svg.style.cssText = 'display:block;width:100%;height:250px;';
-        svg.innerHTML =
-            '<defs>'
-            + '<linearGradient id="cm-a" x1="0" y1="0" x2="1" y2="1">'
-            + '<stop offset="0" stop-color="#7af0ff"/><stop offset="1" stop-color="#2ad4c5"/>'
-            + '</linearGradient>'
-            + '<linearGradient id="cm-b" x1="1" y1="0" x2="0" y2="1">'
-            + '<stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#7c4dff"/>'
-            + '</linearGradient>'
-            + '</defs>'
-            + '<path fill="url(#cm-a)" d="M18 168C58 36 168 8 228 78c48 56 18 132-62 118-58-10-118 28-148-28z"/>'
-            + '<path fill="url(#cm-b)" opacity=".92" d="M168 28c78-24 168 36 148 118-18 74-118 92-156 28-28-48-46-92 8-146z"/>';
-        return svg;
+        var canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 460;
+        var ctx = canvas.getContext('2d');
+        var p = function (x, y) { return { x: x, y: y }; };
+        sheet(ctx, [
+            [p(-30, 250), p(40, 20), p(210, -10), p(330, 150)],
+            [p(330, 150), p(470, 340), p(560, 300), p(700, 120)]
+        ], '#7af6ff', '#3ec8ff');
+        sheet(ctx, [
+            [p(120, -20), p(250, 10), p(300, 180), p(430, 250)],
+            [p(430, 250), p(560, 320), p(640, 180), p(760, 210)]
+        ], '#b14bff', '#ff4fa8');
+        var img = document.createElement('img');
+        img.alt = '';
+        img.src = canvas.toDataURL('image/png');
+        img.style.cssText = 'display:block;width:100%;height:auto;';
+        return img;
     }
 
     function textEl(tag, css, value) {
