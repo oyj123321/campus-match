@@ -51,6 +51,7 @@
             {% endif %}
         {% endif %}
         {% if community_user and post.status=='published' %}<form method="post" data-community-action="reaction" action="{{ url_for('community.react',post_id=post.id) }}"><input type="hidden" name="csrf" value="{{ community_csrf }}"><input type="hidden" name="kind" value="save"><input type="hidden" name="enabled" value="{{ '0' if (post.id,'save') in reactions else '1' }}"><button type="submit" data-i18n="{{ 'cm.unsave' if (post.id,'save') in reactions else 'cm.save' }}">{{ '取消收藏' if (post.id,'save') in reactions else '收藏' }}</button></form>{% endif %}
+        {% if share %}<button type="button" id="cm-share" data-i18n="cm.share">分享卡片</button>{% endif %}
         {% if community_user and post.author_id==community_user.id %}{{ delete_form(post) }}{% elif community_user and post.status=='published' %}{{ report_form(post) }}{% endif %}
     </div>
 </article>
@@ -63,4 +64,8 @@
     {% if community_user and post.status=='published' %}<form method="post" action="{{ url_for('community.comment',post_id=post.id) }}" class="community-form"><input type="hidden" name="csrf" value="{{ community_csrf }}"><label><span data-i18n="cm.commentLabel">写下留言</span><textarea name="body" required maxlength="500" rows="3" placeholder="只有小队看得到。不要留学号、邮箱或微信。" data-i18n-ph="cm.commentPh"></textarea></label><button type="submit" class="community-primary" data-i18n="cm.commentSend">发表留言</button></form>{% endif %}
     {% endif %}
 </section>
+{% if share %}
+<script type="application/json" id="cm-share-data">{{ share|tojson }}</script>
+<script src="/static/community_share.js?v=1" defer></script>
+{% endif %}
 {% endblock %}

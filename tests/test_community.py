@@ -120,12 +120,31 @@ class CommunityTests(unittest.TestCase):
         newest = Entry.query.filter_by(title="Preview 4").one()
         older = Entry.query.filter_by(title="Preview 0").one()
         self.assertEqual(self.client.get(f"/community/posts/{newest.id}").status_code, 200)
-        self.assertEqual(self.client.get(f"/community/posts/{older.id}").status_code, 403)
+        opened = self.client.get(f"/community/posts/{older.id}")
+        self.assertEqual(opened.status_code, 200)
+        self.assertNotIn("private-one@example.test", opened.get_data(as_text=True))
+        self.assertIn("cm-share", opened.get_data(as_text=True))
         self.login(self.user)
         full = self.client.get("/community").get_data(as_text=True)
         self.assertIn("Preview 0", full)
         self.assertIn("School A", full)
         self.assertNotIn("School C", full)
+
+    def test_share_card_hides_contact_and_skips_closed_plans(self):
+        numbered = User(email="bc1234567@um.edu.mo", school="澳门大学", name="bc1234567", email_verified=True)
+        db.session.add(numbered)
+        db.session.commit()
+        self.login(numbered)
+        live = self.post(author_id=numbered.id, school=numbered.school, title="开黑", place="线上")
+        page = self.client.get(f"/community/posts/{live.id}").get_data(as_text=True)
+        self.assertIn("分享卡片", page)
+        self.assertIn(f"/community/posts/{live.id}", page)
+        self.assertNotIn("bc1234567@um.edu.mo", page)
+        self.assertNotIn("bc1234567", page)
+        self.assertIn("同学", page)
+        closed = self.post(author_id=numbered.id, cancelled=True, title="已经取消")
+        closed_page = self.client.get(f"/community/posts/{closed.id}").get_data(as_text=True)
+        self.assertNotIn("cm-share", closed_page)
 
     def test_async_reactions_and_errors(self):
         post = self.post()
@@ -486,7 +505,7 @@ class CommunityTests(unittest.TestCase):
             session.clear()
         html = self.client.get("/community?category=sport").get_data(as_text=True)
         self.assertNotIn("Later sport", html)
-        self.assertEqual(self.client.get(f"/community/posts/{sport.id}").status_code, 403)
+        self.assertEqual(self.client.get(f"/community/posts/{sport.id}").status_code, 200)
 
     def test_host_gender_must_match_a_limited_plan(self):
         self.user.gender = "female"

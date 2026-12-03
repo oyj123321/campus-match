@@ -236,15 +236,36 @@ def in_squad(user, post):
     return Member.query.filter_by(plan_id=post.id, user_id=user.id, state="going").first() is not None
 
 
-def visible_post(post_id):
+def visible_post(post_id, shared=False):
     post = db.session.get(Entry, post_id)
     if not post or post.parent_id or post.status == "deleted":
         abort(404, "这场局不存在或已删除。")
     if post.status != "published" and (not g.community_user or post.author_id != g.community_user.id):
         abort(404, "这场局暂不可见。")
-    if post.status == "published" and not g.community_user and post.id not in guest_preview_ids():
+    if (post.status == "published" and not g.community_user and not shared
+            and post.id not in guest_preview_ids()):
         abort(403, "这是预览之外的局。注册并验证学校邮箱后，即可浏览全部内容。")
     return post
+
+
+def share_card(post, going_count):
+    """Public facts for a share image. No email, student number, or comment."""
+    if (not post or post.category not in PLAN_CATEGORIES or post.status != "published"
+            or post.cancelled or not plan_active(post)):
+        return None
+    filled = 1 + int(going_count or 0)
+    return {
+        "title": post.title,
+        "category": PLAN_CATEGORIES.get(post.category, ""),
+        "when": plan_when(post),
+        "place": post.place or "",
+        "fee": FEES.get(post.fee, "") if post.fee in FEES else "",
+        "who": AUDIENCES[post.audience] if post.audience in ("male", "female") else "",
+        "seats": f"{filled}/{post.capacity}" if post.capacity else str(filled),
+        "host": public_name(post.author, post.anonymous),
+        "school": "" if post.anonymous else (post.school or ""),
+        "path": f"/community/posts/{post.id}",
+    }
 
 
 def published_plans():
@@ -430,13 +451,13 @@ def create():
                  anonymous=False, status="published")
     db.session.add(post)
     db.session.commit()
-    flash("局已发布。同校和其他学校的同学点加入就能占名额。")
+    flash("局已发布。同校和其他学校的同学点加入就能占名额。要转发到别处，可以在这页生成分享卡片。")
     return redirect(url_for("community.detail", post_id=post.id))
 
 
 @bp.get("/community/posts/<int:post_id>")
 def detail(post_id):
-    post = visible_post(post_id)
+    post = visible_post(post_id, shared=True)
     squad = post.category not in PLAN_CATEGORIES or in_squad(g.community_user, post)
     if not squad:
         comments, page, more = [], 1, False
@@ -451,8 +472,11 @@ def detail(post_id):
         more = len(comments) > 30
         comments = comments[:30]
     members = Member.query.filter_by(plan_id=post.id).order_by(Member.state, Member.created_at, Member.user_id).all()
-    return render_template("community_detail.html", post=post, comments=comments, page=page,
-                           more=more, members=members, squad=squad, **card_data([post]))
+    counts = card_data([post])
+    return render_template(
+        "community_detail.html", post=post, comments=comments, page=page,
+        more=more, members=members, squad=squad,
+        share=share_card(post, counts["going"].get(post.id, 0)), **counts)
 
 
 @bp.post("/community/posts/<int:post_id>/comments")
