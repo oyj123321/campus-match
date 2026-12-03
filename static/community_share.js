@@ -90,7 +90,7 @@
             var img = new Image();
             img.onload = function () { resolve(img); };
             img.onerror = function () { reject(new Error('ribbon')); };
-            img.src = '/static/brand/night-ribbon.png';
+            img.src = '/static/brand/night-ribbon.png?v=3';
         });
     }
 
