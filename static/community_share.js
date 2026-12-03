@@ -171,7 +171,27 @@
         ctx.globalAlpha = 1;
     }
 
-    function shape() {
+    function flake(ctx, x, y, radius, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        for (var i = 0; i < 6; i++) {
+            ctx.rotate(Math.PI / 3);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -radius);
+            ctx.moveTo(0, -radius * 0.48);
+            ctx.lineTo(radius * 0.22, -radius * 0.68);
+            ctx.moveTo(0, -radius * 0.48);
+            ctx.lineTo(-radius * 0.22, -radius * 0.68);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    function shape(snow) {
         var canvas = document.createElement('canvas');
         canvas.width = 720;
         canvas.height = 340;
@@ -179,14 +199,24 @@
         var p = function (x, y) { return { x: x, y: y }; };
         var swell = function (t) { return 36 + 78 * Math.sin(Math.max(0, Math.min(1, t)) * Math.PI); };
         var twist = function (t) { return Math.cos((t - 0.08) * Math.PI * 1.35) * 92; };
+        var backFrom = snow ? '#0c3b58' : '#14304a';
+        var backTo = snow ? '#123044' : '#3a1858';
+        var frontFrom = snow ? '#e9fbff' : '#7af6ff';
+        var frontTo = snow ? '#f3d78a' : '#ff4fa8';
         sheet(ctx, [
             [p(-40, 210), p(80, 300), p(240, 40), p(400, 190)],
             [p(400, 190), p(560, 340), p(640, 80), p(800, 160)]
-        ], '#14304a', '#3a1858', swell, 0.55);
+        ], backFrom, backTo, swell, 0.55);
         sheet(ctx, [
             [p(-60, 70), p(70, 210), p(220, 20), p(360, 150)],
             [p(360, 150), p(500, 280), p(600, 20), p(790, 150)]
-        ], '#7af6ff', '#ff4fa8', twist, 0.92);
+        ], frontFrom, frontTo, twist, 0.92);
+        if (snow) {
+            ctx.globalAlpha = 0.9;
+            flake(ctx, 36, 168, 18, '#d7f6ff');
+            flake(ctx, 668, 58, 20, '#f6e7b2');
+            ctx.globalAlpha = 1;
+        }
         var img = document.createElement('img');
         img.alt = '';
         img.src = canvas.toDataURL('image/png');
@@ -203,13 +233,14 @@
 
     function buildCard(data, url, snow) {
         var stage = document.createElement('div');
-        stage.style.cssText = 'position:fixed;left:-4000px;top:0;width:360px;background:' + THEME.stage + ';color:' + THEME.ink + ';font-family:"Segoe UI","Microsoft YaHei",sans-serif;';
+        var ground = snow ? '#071018' : THEME.stage;
+        stage.style.cssText = 'position:fixed;left:-4000px;top:0;width:360px;background:' + ground + ';color:' + THEME.ink + ';font-family:"Segoe UI","Microsoft YaHei",sans-serif;';
         var card = document.createElement('div');
-        card.style.cssText = 'position:relative;background:' + THEME.card + ';padding:26px 24px 22px;overflow:hidden;';
+        card.style.cssText = 'position:relative;background:' + ground + ';padding:26px 24px 22px;overflow:hidden;';
 
         var kicker = 'CAMPUSMATCH  ·  ' + t('cm.shareBrand');
         if (snow) kicker = t('cm.shareFest') + '  ·  ' + kicker;
-        card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 22px;font-size:11px;letter-spacing:.16em;color:' + THEME.sub + ';', kicker));
+        card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 22px;font-size:11px;letter-spacing:.16em;color:' + (snow ? '#d7f4ff' : THEME.sub) + ';', kicker));
 
         var title = textEl('h2', 'position:relative;z-index:2;margin:0;font-size:' + titleSize(data.title) + ';line-height:1.02;font-weight:800;letter-spacing:-0.03em;word-break:break-word;', data.title);
         var cat = textEl('p', 'position:relative;z-index:2;margin:10px 0 0;font-size:13px;letter-spacing:.16em;color:#f7f7f5;text-shadow:0 2px 10px #0c0c0f;', data.category || '');
@@ -217,7 +248,7 @@
 
         var art = document.createElement('div');
         art.style.cssText = 'position:relative;z-index:1;margin:-78px -24px -28px;';
-        art.append(shape());
+        art.append(shape(snow));
         card.append(art);
 
         var facts = document.createElement('div');
@@ -288,9 +319,10 @@
         if (!button || !node || typeof html2canvas !== 'function') return;
         var data = JSON.parse(node.textContent);
         button.addEventListener('click', async function () {
-            var stage = buildCard(data, planUrl(data.path || '/community'), snowOn(data));
+            var snow = snowOn(data);
+            var stage = buildCard(data, planUrl(data.path || '/community'), snow);
             try {
-                var canvas = await html2canvas(stage, { backgroundColor: THEME.stage, scale: 2, useCORS: true });
+                var canvas = await html2canvas(stage, { backgroundColor: snow ? '#071018' : THEME.stage, scale: 2, useCORS: true });
                 showPreview(canvas.toDataURL('image/png'));
             } catch (e) {
                 window.alert(t('cm.shareFail'));
