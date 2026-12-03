@@ -115,12 +115,7 @@
         }).join(',') + ')';
     }
 
-    function along(pts, t) {
-        var pinch = 0.42 + 0.58 * Math.sin(Math.max(0, Math.min(1, t)) * Math.PI);
-        return pinch;
-    }
-
-    function shifted(pts, amount) {
+    function shifted(pts, amount, widthAt) {
         var out = [];
         for (var i = 0; i < pts.length; i++) {
             var prev = pts[Math.max(0, i - 1)];
@@ -129,7 +124,7 @@
             var dy = next.y - prev.y;
             var len = Math.hypot(dx, dy) || 1;
             var t = i / (pts.length - 1);
-            var dist = amount * along(pts, t);
+            var dist = amount * widthAt(t);
             out.push({ x: pts[i].x + (-dy / len) * dist, y: pts[i].y + (dx / len) * dist });
         }
         return out;
@@ -142,25 +137,32 @@
         ctx.stroke();
     }
 
-    function sheet(ctx, segments, from, to) {
-        var spine = chain(segments, 36);
-        var lines = 34;
-        var half = 78;
-        ctx.lineCap = 'round';
+    function sheet(ctx, segments, from, to, widthAt, alpha) {
+        var spine = chain(segments, 42);
+        var lines = 32;
+        ctx.lineCap = 'butt';
         ctx.lineJoin = 'round';
         for (var k = 0; k < lines; k++) {
-            var u = k / (lines - 1);
-            ctx.strokeStyle = mix(from, to, u);
-            ctx.globalAlpha = 0.82;
-            ctx.lineWidth = 1.35;
-            trace(ctx, shifted(spine, (u - 0.5) * 2 * half));
+            var across = k / (lines - 1);
+            var pts = shifted(spine, (across - 0.5) * 2, widthAt);
+            for (var i = 1; i < pts.length; i++) {
+                var t = (i - 0.5) / (pts.length - 1);
+                ctx.strokeStyle = mix(from, to, t);
+                ctx.globalAlpha = alpha * (0.55 + 0.45 * (1 - Math.abs(across - 0.5) * 1.4));
+                ctx.lineWidth = 1.7;
+                ctx.beginPath();
+                ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+                ctx.lineTo(pts[i].x, pts[i].y);
+                ctx.stroke();
+            }
         }
-        ctx.globalAlpha = 0.28;
         ctx.lineWidth = 1;
-        ctx.strokeStyle = '#ffffff';
-        for (var i = 3; i < spine.length - 1; i += 4) {
-            var left = shifted(spine, -half)[i];
-            var right = shifted(spine, half)[i];
+        for (var n = 4; n < spine.length - 2; n += 3) {
+            var t = n / (spine.length - 1);
+            var left = shifted(spine, -1, widthAt)[n];
+            var right = shifted(spine, 1, widthAt)[n];
+            ctx.strokeStyle = mix(from, to, t);
+            ctx.globalAlpha = alpha * 0.45;
             ctx.beginPath();
             ctx.moveTo(left.x, left.y);
             ctx.lineTo(right.x, right.y);
@@ -172,17 +174,19 @@
     function shape() {
         var canvas = document.createElement('canvas');
         canvas.width = 720;
-        canvas.height = 460;
+        canvas.height = 340;
         var ctx = canvas.getContext('2d');
         var p = function (x, y) { return { x: x, y: y }; };
+        var swell = function (t) { return 36 + 78 * Math.sin(Math.max(0, Math.min(1, t)) * Math.PI); };
+        var twist = function (t) { return Math.cos((t - 0.08) * Math.PI * 1.35) * 92; };
         sheet(ctx, [
-            [p(-30, 250), p(40, 20), p(210, -10), p(330, 150)],
-            [p(330, 150), p(470, 340), p(560, 300), p(700, 120)]
-        ], '#7af6ff', '#3ec8ff');
+            [p(-40, 210), p(80, 300), p(240, 40), p(400, 190)],
+            [p(400, 190), p(560, 340), p(640, 80), p(800, 160)]
+        ], '#14304a', '#3a1858', swell, 0.55);
         sheet(ctx, [
-            [p(120, -20), p(250, 10), p(300, 180), p(430, 250)],
-            [p(430, 250), p(560, 320), p(640, 180), p(760, 210)]
-        ], '#b14bff', '#ff4fa8');
+            [p(-60, 70), p(70, 210), p(220, 20), p(360, 150)],
+            [p(360, 150), p(500, 280), p(600, 20), p(790, 150)]
+        ], '#7af6ff', '#ff4fa8', twist, 0.92);
         var img = document.createElement('img');
         img.alt = '';
         img.src = canvas.toDataURL('image/png');
@@ -208,11 +212,11 @@
         card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 22px;font-size:11px;letter-spacing:.16em;color:' + THEME.sub + ';', kicker));
 
         var title = textEl('h2', 'position:relative;z-index:2;margin:0;font-size:' + titleSize(data.title) + ';line-height:1.02;font-weight:800;letter-spacing:-0.03em;word-break:break-word;', data.title);
-        var cat = textEl('p', 'position:relative;z-index:2;margin:12px 0 0;font-size:14px;letter-spacing:.12em;color:' + THEME.sub + ';', data.category || '');
+        var cat = textEl('p', 'position:relative;z-index:2;margin:10px 0 0;font-size:13px;letter-spacing:.16em;color:#f7f7f5;text-shadow:0 2px 10px #0c0c0f;', data.category || '');
         card.append(title, cat);
 
         var art = document.createElement('div');
-        art.style.cssText = 'position:relative;z-index:1;margin:-92px -24px -12px;';
+        art.style.cssText = 'position:relative;z-index:1;margin:-78px -24px -28px;';
         art.append(shape());
         card.append(art);
 
@@ -221,7 +225,7 @@
         var left = document.createElement('div');
         left.style.cssText = 'min-width:0;flex:1;';
         var corners = document.createElement('div');
-        corners.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 16px;';
+        corners.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 12px;';
         corners.append(
             textEl('p', 'margin:0;font-size:22px;line-height:1.2;font-weight:700;word-break:break-word;', data.when || ''),
             textEl('p', 'margin:0;max-width:46%;text-align:right;font-size:18px;line-height:1.25;font-weight:700;word-break:break-word;', data.place || '')
