@@ -148,7 +148,7 @@ DEVICE_COOKIE_NAME = "cm_device"
 CROSS_DEGREE_LEGACY_BEFORE = datetime(2026, 9, 4, 0, 0, 0)
 # 全站公告：.env 设 SITE_ANNOUNCEMENT= 可强制清空；未设置则用默认运营文案
 _DEFAULT_SITE_ANNOUNCEMENT = (
-    "欢乐冰雪节开启啦。新增：匹配页可以举报骚扰、诈骗或虚假资料。超过 3 位不同同学举报后，账号停用 7 天。"
+    "欢乐冰雪节开启啦。找搭子发布后可以生成分享卡片，带上这一局的二维码，发到微信或群里。"
 )
 if "SITE_ANNOUNCEMENT" in os.environ:
     SITE_ANNOUNCEMENT = os.environ.get("SITE_ANNOUNCEMENT", "").strip()
