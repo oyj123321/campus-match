@@ -310,7 +310,7 @@ def match_mbti_badge(answers):
     if not answers:
         return None
     report = build_mbti_report(answers)
-    return {"type": report["type"], "label": report["label"]}
+    return {"type": report["type"]}
 
 
 def build_mbti_report(answers):

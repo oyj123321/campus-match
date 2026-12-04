@@ -20,7 +20,7 @@ All notable changes to CampusMatch.
 - 书院每年大约选一次舍友，硕士也可以，站内没有地方先对上作息再互相确认。
 
 ### 改动
-- **Added**：有效配对的结果卡和匹配结果邮件，在学校邮箱旁显示对方的 MBTI 四个字母和中文昵称。由现有恋爱问卷近似推出，不参与匹配打分。没填问卷的不显示，失效配对也不显示（`mbti_report.py`、`app.py`、`templates/matches.html`、`email_service.py`）。
+- **Added**：有效配对的结果卡和匹配结果邮件，在学校邮箱旁只显示对方的四个字母，例如 INFP。不写「MBTI」字样，也不写调停者这类昵称。由现有恋爱问卷近似推出，不参与匹配打分。没填问卷的不显示，失效配对也不显示（`mbti_report.py`、`app.py`、`templates/matches.html`、`email_service.py`）。
 - **Changed**：六种搭子各有一张卡片。版式不变，花仍是同一朵海报像素。看演出保持原来的角度和青品红紫。另外五种在铺满画面的前提下轻轻转动，运动和开黑左右对调，吃饭略收高、出行略摊开，并换底色：学习偏冰蓝，运动偏红，吃饭偏暖，出行偏青绿，开黑偏紫（`community.py` 的 `kind`、`static/community_share.js`）。
 - **Changed**：花不再涂掉左上角那一行字。改用这行字下面的原始像素，网格保持原样（`static/brand/night-ribbon.png`）。分享卡仍按手机还能打开的最高倍数导出，普通卡片是 6 倍，大约 2160 像素宽。标题特别长时，倍数会降到长边不超过 4096 像素（`static/community_share.js`）。
 - **Changed**：默认全站公告改为「欢乐冰雪节开启啦。找搭子发布后可以生成分享卡片，带上这一局的二维码，发给你的朋友吧。」分享卡上的保存提示也改成发给朋友（`config.py`、`static/i18n.js` 简中、繁中、英文、葡文）。`.env` 里若已设置 `SITE_ANNOUNCEMENT`，仍以环境变量为准。

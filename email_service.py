@@ -221,9 +221,9 @@ def send_match_result_email(to_email, matches, mail_config, insight=None, reason
         )
         display_name = _html_esc(m_user.name or "(匿名)")
         mbti = match_mbti_badge(getattr(m_user, "answers", None) or {})
-        mbti_text = f"\nMBTI：{mbti['type']} · {mbti['label']}" if mbti else ""
+        mbti_text = f"\n{mbti['type']}" if mbti else ""
         mbti_html = (
-            f'<div style="margin-top:4px;font-size:13px;font-weight:700;color:#334155;white-space:nowrap;">MBTI {_html_esc(mbti["type"])} · {_html_esc(mbti["label"])}</div>'
+            f'<div style="margin-top:4px;font-size:15px;font-weight:800;letter-spacing:.04em;color:#334155;white-space:nowrap;">{_html_esc(mbti["type"])}</div>'
             if mbti else ""
         )
         text_rows.append(
