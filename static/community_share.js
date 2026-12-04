@@ -86,12 +86,12 @@
     }
 
     var LOOK = {
-        study: { wash: ['#1c5a96', '#0d2c52', '#050505'], tint: 'rgba(170, 224, 255, .62)', ink: '#e7f6ff' },
-        sport: { wash: ['#4a1428', '#180810', '#050505'], tint: 'rgba(255, 64, 96, .5)', ink: '#ffd5dc' },
-        meal: { wash: ['#3d2612', '#160e08', '#050505'], tint: 'rgba(255, 168, 64, .5)', ink: '#ffe3bf' },
-        outing: { wash: ['#0c5a62', '#062428', '#050505'], tint: 'rgba(40, 220, 190, .5)', ink: '#c8fff2' },
+        study: { wash: ['#1c5a96', '#0d2c52', '#050505'], tint: 'rgba(170, 224, 255, .62)', ink: '#e7f6ff', pose: { turn: -0.08 } },
+        sport: { wash: ['#4a1428', '#180810', '#050505'], tint: 'rgba(255, 64, 96, .5)', ink: '#ffd5dc', pose: { turn: 0.09, mirror: true } },
+        meal: { wash: ['#3d2612', '#160e08', '#050505'], tint: 'rgba(255, 168, 64, .5)', ink: '#ffe3bf', pose: { turn: 0.05, sy: 1.08 } },
+        outing: { wash: ['#0c5a62', '#062428', '#050505'], tint: 'rgba(40, 220, 190, .5)', ink: '#c8fff2', pose: { turn: -0.1, sy: 0.96 } },
         show: { wash: ['#12325c', '#0a1830', '#050505'], tint: '', ink: '#d7f4ff' },
-        game: { wash: ['#26124e', '#100818', '#050505'], tint: 'rgba(154, 92, 255, .52)', ink: '#e6d8ff' }
+        game: { wash: ['#26124e', '#100818', '#050505'], tint: 'rgba(154, 92, 255, .52)', ink: '#e6d8ff', pose: { turn: -0.06, mirror: true, kx: 0.1 } }
     };
 
     function lookFor(data) {
@@ -118,19 +118,55 @@
         });
     }
 
+    function coverScale(w, h, pose) {
+        var turn = pose.turn || 0;
+        var c = Math.cos(turn);
+        var s = Math.sin(turn);
+        var m = pose.mirror ? -1 : 1;
+        var sy = pose.sy || 1;
+        var kx = pose.kx || 0;
+        var ky = pose.ky || 0;
+        var det = m * sy - kx * ky || 1;
+        var corners = [[w / 2, h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [-w / 2, -h / 2]];
+        var need = 1;
+        corners.forEach(function (p) {
+            var x = c * p[0] + s * p[1];
+            var y = -s * p[0] + c * p[1];
+            var x2 = (sy * x - kx * y) / det;
+            var y2 = (-ky * x + m * y) / det;
+            need = Math.max(need, Math.abs(x2) / (w / 2), Math.abs(y2) / (h / 2));
+        });
+        return need * 1.02;
+    }
+
     function shape(source, look) {
+        var w = source.naturalWidth || source.width;
+        var h = source.naturalHeight || source.height;
         var canvas = document.createElement('canvas');
-        canvas.width = source.naturalWidth || source.width;
-        canvas.height = source.naturalHeight || source.height;
+        canvas.width = w;
+        canvas.height = h;
         var ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(source, 0, 0);
+        var pose = look && look.pose;
+        if (!pose) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(source, 0, 0);
+        } else {
+            var scale = coverScale(w, h, pose);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.translate(w / 2, h / 2);
+            ctx.rotate(pose.turn || 0);
+            ctx.transform(pose.mirror ? -1 : 1, pose.ky || 0, pose.kx || 0, pose.sy || 1, 0, 0);
+            ctx.scale(scale, scale);
+            ctx.drawImage(source, -w / 2, -h / 2, w, h);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+        }
         if (look && look.tint) {
             var veil = document.createElement('canvas');
             veil.width = canvas.width;
             veil.height = canvas.height;
             var veilCtx = veil.getContext('2d');
-            veilCtx.drawImage(source, 0, 0);
+            veilCtx.drawImage(canvas, 0, 0);
             veilCtx.globalCompositeOperation = 'source-in';
             veilCtx.fillStyle = look.tint;
             veilCtx.fillRect(0, 0, veil.width, veil.height);
