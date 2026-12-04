@@ -55,6 +55,7 @@ python tunnel.py
 | [`docs/ops-maintenance.md`](docs/ops-maintenance.md) | 日常维护、排障、如何查看/备份数据库 |
 | [`scripts/README-backup.md`](scripts/README-backup.md) | 每 3 天从云机拉库到本机（Windows 计划任务） |
 | [`docs/mvp-roadmap.md`](docs/mvp-roadmap.md) | MVP 路线图 |
+| [`docs/paid-in-app-chat.md`](docs/paid-in-app-chat.md) | 付费站内聊天备忘（未实现） |
 | [`CHANGELOG.md`](CHANGELOG.md) | 版本变更记录 |
 
 换校定制：改 `config.py` 里学校域名白名单，建议每校独立部署/独立数据库；步骤见部署文档第 10 节。

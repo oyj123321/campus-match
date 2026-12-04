@@ -29,6 +29,8 @@ Stage 4: 反馈闭环（免费，所有人可用）
 
 → [`personality-fun-report.md`](./personality-fun-report.md)（阶段 A 规则模板 → B 单次 LLM → C 再接到本文 VIP）
 
+付费以后若要在站里聊天、每人配一个只给自己草稿的 AI，另见 [`paid-in-app-chat.md`](./paid-in-app-chat.md)。那是备忘，不在本文的实现范围内。
+
 ---
 
 ## 核心原则

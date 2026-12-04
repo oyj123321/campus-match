@@ -60,3 +60,5 @@ VIP:  余弦 Top-20 → LLM 陪审团精排 → 个性化说明书 + 破冰话�
 ## 明确后置
 
 支付接入、人脸认证、Gale-Shapley 重写、微信服务号。
+
+付费站内聊天（每人一个只给自己草稿的 AI，不代聊）已记在 [`docs/paid-in-app-chat.md`](paid-in-app-chat.md)，未排期。
