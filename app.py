@@ -43,6 +43,7 @@ from age_rules import apply_age_fields
 from conduct import ReportError, file_report, macau_stamp, write_is_frozen
 from questionnaire import QUESTIONS, build_feature_vector, build_express_vector, get_compatibility_insight, get_open_letter
 from personality import build_love_personality
+from mbti_report import match_mbti_badge
 from matcher import real_time_match, batch_match_school
 from i18n_server import api_err, t_api, request_lang
 from email_service import (
@@ -610,6 +611,7 @@ def serialize_match_payload(other, score, insight, active=True):
             else None
         ),
         "email": other.email if active else None,
+        "mbti": match_mbti_badge(other.answers) if active else None,
         "wechat_id": other.wechat_id if active else None,
         "bio": other.bio if active else None,
         "privacy_user": bool(active and getattr(other, "is_express", lambda: False)()),

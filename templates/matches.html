@@ -421,6 +421,10 @@ function renderMatchCards(matches, headerHtml) {
             html += '</div>';
         }
 
+        if (m.mbti && m.mbti.type) {
+            html += '<div class="wechat-line">' + t('card.mbti') + esc(m.mbti.type)
+                + (m.mbti.label ? ' · ' + esc(m.mbti.label) : '') + '</div>';
+        }
         html += '<div class="wechat-line">' + t('card.email') + esc(m.email || t('card.nowechat')) + '</div>';
         html += '<div class="wechat-line">' + t('card.wechat') + esc(m.wechat_id || t('card.nowechat')) + '</div>';
         html += '<p class="hint" style="margin-top:8px;color:#b45309;">' + t('card.scam') + '</p>';

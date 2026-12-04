@@ -8,6 +8,7 @@ from unittest.mock import patch
 from age_rules import apply_age_fields, age_compatible
 from matcher import batch_match_school, real_time_match
 from app import app, ensure_schema, serialize_match_payload
+from mbti_report import match_mbti_badge
 from models import db, User, Match
 from questionnaire import QUESTIONS
 from match_pool import eligible_candidates
@@ -106,6 +107,11 @@ class AgeAPITests(unittest.TestCase):
         self.assertEqual(serialize_match_payload(self.u, .8, {})['age'],24)
         self.assertNotIn('preferred_age_min',serialize_match_payload(self.u, .8, {}))
         self.assertIsNone(serialize_match_payload(self.u, .8, {}, active=False)['age'])
+        self.assertIsNone(serialize_match_payload(self.u, .8, {})['mbti'])
+        self.u.answers = {19: 5, 22: 1, 16: 5, 2: 5}
+        shown = serialize_match_payload(self.u, .8, {})['mbti']
+        self.assertEqual(shown, match_mbti_badge(self.u.answers))
+        self.assertIsNone(serialize_match_payload(self.u, .8, {}, active=False)['mbti'])
     def test_schema_migration_preserves_old_pool_flags(self):
         db.session.remove()
         for name in ('age','preferred_age_min','preferred_age_max','age_confirmed_at'):

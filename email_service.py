@@ -10,6 +10,8 @@ from email.utils import parseaddr
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
+from mbti_report import match_mbti_badge
+
 
 def _html_esc(s):
     return (
@@ -218,15 +220,22 @@ def send_match_result_email(to_email, matches, mail_config, insight=None, reason
             if is_privacy else ""
         )
         display_name = _html_esc(m_user.name or "(匿名)")
+        mbti = match_mbti_badge(getattr(m_user, "answers", None) or {})
+        mbti_text = f"\nMBTI：{mbti['type']} · {mbti['label']}" if mbti else ""
+        mbti_html = (
+            f'<div style="margin-top:4px;font-size:13px;color:#334155;">MBTI {_html_esc(mbti["type"])} · {_html_esc(mbti["label"])}</div>'
+            if mbti else ""
+        )
         text_rows.append(
             f"#{i} {m_user.name or '(匿名)'}\n"
             f"学校邮箱：{m_user.email}\n"
             f"附加联系方式：{m_user.wechat_id or '未填写'}"
+            f"{mbti_text}"
         )
         rows += f"""
             <tr>
                 <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;">#{i}</td>
-                <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;">{display_name}{badge}</td>
+                <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;">{display_name}{badge}{mbti_html}</td>
                 <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;color:#2563eb;font-weight:600;">{_html_esc(m_user.email)}</td>
                 {extra_cell}
             </tr>"""
