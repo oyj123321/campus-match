@@ -85,6 +85,30 @@
         return '22px';
     }
 
+    var LOOK = {
+        study: { wash: ['#1c5a96', '#0d2c52', '#050505'], tint: 'rgba(170, 224, 255, .62)', ink: '#e7f6ff' },
+        sport: { wash: ['#4a1428', '#180810', '#050505'], tint: 'rgba(255, 64, 96, .5)', ink: '#ffd5dc' },
+        meal: { wash: ['#3d2612', '#160e08', '#050505'], tint: 'rgba(255, 168, 64, .5)', ink: '#ffe3bf' },
+        outing: { wash: ['#0c5a62', '#062428', '#050505'], tint: 'rgba(40, 220, 190, .5)', ink: '#c8fff2' },
+        show: { wash: ['#12325c', '#0a1830', '#050505'], tint: '', ink: '#d7f4ff' },
+        game: { wash: ['#26124e', '#100818', '#050505'], tint: 'rgba(154, 92, 255, .52)', ink: '#e6d8ff' }
+    };
+
+    function lookFor(data) {
+        var kind = data && data.kind;
+        if (LOOK[kind]) return LOOK[kind];
+        var label = String((data && data.category) || '');
+        var byName = {
+            '学习': 'study', '學習': 'study', 'Study': 'study', 'Estudo': 'study',
+            '运动': 'sport', '運動': 'sport', 'Sport': 'sport', 'Desporto': 'sport',
+            '吃饭': 'meal', '吃飯': 'meal', 'Meal': 'meal', 'Refeição': 'meal',
+            '出行': 'outing', 'Outing': 'outing', 'Saída': 'outing',
+            '看演出 / 看展': 'show', 'Show or exhibit': 'show', 'Espetáculo ou exposição': 'show',
+            '开黑': 'game', '開黑': 'game', 'Gaming': 'game', 'Jogo': 'game'
+        };
+        return LOOK[byName[label]] || LOOK.show;
+    }
+
     function loadRibbon() {
         return new Promise(function (resolve, reject) {
             var img = new Image();
@@ -94,13 +118,26 @@
         });
     }
 
-    function shape(source) {
+    function shape(source, look) {
         var canvas = document.createElement('canvas');
         canvas.width = source.naturalWidth || source.width;
         canvas.height = source.naturalHeight || source.height;
         var ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(source, 0, 0);
+        if (look && look.tint) {
+            var veil = document.createElement('canvas');
+            veil.width = canvas.width;
+            veil.height = canvas.height;
+            var veilCtx = veil.getContext('2d');
+            veilCtx.drawImage(source, 0, 0);
+            veilCtx.globalCompositeOperation = 'source-in';
+            veilCtx.fillStyle = look.tint;
+            veilCtx.fillRect(0, 0, veil.width, veil.height);
+            ctx.globalCompositeOperation = 'soft-light';
+            ctx.drawImage(veil, 0, 0);
+            ctx.globalCompositeOperation = 'source-over';
+        }
         var img = document.createElement('img');
         img.alt = '';
         img.src = canvas.toDataURL('image/png');
@@ -124,10 +161,11 @@
         wash.width = 8;
         wash.height = 640;
         var washCtx = wash.getContext('2d');
+        var look = lookFor(data);
         var washInk = washCtx.createLinearGradient(0, 0, 0, 640);
-        washInk.addColorStop(0, '#12325c');
-        washInk.addColorStop(0.42, '#0a1830');
-        washInk.addColorStop(1, '#050505');
+        washInk.addColorStop(0, look.wash[0]);
+        washInk.addColorStop(0.42, look.wash[1]);
+        washInk.addColorStop(1, look.wash[2]);
         washCtx.fillStyle = washInk;
         washCtx.fillRect(0, 0, 8, 640);
         var washImg = document.createElement('img');
@@ -138,15 +176,15 @@
 
         var kicker = 'CAMPUSMATCH  ·  ' + t('cm.shareBrand');
         if (snow) kicker = t('cm.shareFest') + '  ·  ' + kicker;
-        card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 14px;font-size:11px;letter-spacing:.16em;color:' + (snow ? '#d7f4ff' : THEME.sub) + ';', kicker));
+        card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 14px;font-size:11px;letter-spacing:.16em;color:' + (snow ? look.ink : THEME.sub) + ';', kicker));
 
         var title = textEl('h2', 'position:relative;z-index:2;margin:0;font-size:' + titleSize(data.title) + ';line-height:1.02;font-weight:800;letter-spacing:-0.03em;word-break:break-word;text-shadow:0 2px 18px #050505;', data.title);
-        var cat = textEl('p', 'position:relative;z-index:2;margin:6px 0 0;font-size:13px;letter-spacing:.08em;color:' + THEME.sub + ';', data.category || '');
+        var cat = textEl('p', 'position:relative;z-index:2;margin:6px 0 0;font-size:13px;letter-spacing:.08em;color:' + look.ink + ';', data.category || '');
         card.append(title, cat);
 
         var art = document.createElement('div');
         art.style.cssText = 'position:relative;z-index:1;margin:10px 0 12px;';
-        art.append(shape(ribbon));
+        art.append(shape(ribbon, look));
         card.append(art);
 
         var facts = document.createElement('div');

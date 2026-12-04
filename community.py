@@ -265,6 +265,7 @@ def share_card(post, going_count):
         "host": public_name(post.author, post.anonymous),
         "school": "" if post.anonymous else (post.school or ""),
         "path": f"/community/posts/{post.id}",
+        "kind": post.category,
         "festival": festival_christmas_active(),
     }
 
