@@ -223,7 +223,7 @@ def send_match_result_email(to_email, matches, mail_config, insight=None, reason
         mbti = match_mbti_badge(getattr(m_user, "answers", None) or {})
         mbti_text = f"\nMBTI：{mbti['type']} · {mbti['label']}" if mbti else ""
         mbti_html = (
-            f'<div style="margin-top:4px;font-size:13px;color:#334155;">MBTI {_html_esc(mbti["type"])} · {_html_esc(mbti["label"])}</div>'
+            f'<div style="margin-top:4px;font-size:13px;font-weight:700;color:#334155;white-space:nowrap;">MBTI {_html_esc(mbti["type"])} · {_html_esc(mbti["label"])}</div>'
             if mbti else ""
         )
         text_rows.append(
@@ -235,7 +235,7 @@ def send_match_result_email(to_email, matches, mail_config, insight=None, reason
         rows += f"""
             <tr>
                 <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;">#{i}</td>
-                <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;">{display_name}{badge}{mbti_html}</td>
+                <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">{display_name}{badge}{mbti_html}</td>
                 <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;color:#2563eb;font-weight:600;">{_html_esc(m_user.email)}</td>
                 {extra_cell}
             </tr>"""
