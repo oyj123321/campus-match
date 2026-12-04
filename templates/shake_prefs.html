@@ -1,0 +1,30 @@
+{% extends "community_layout.html" %}
+{% block community_content %}
+<div class="community-compose">
+    <p class="community-eyebrow" data-i18n="cm.shake.eye">找搭子</p>
+    <h2 data-i18n="cm.shake.prefsTitle">先保存摇人卡片</h2>
+    <p data-i18n="cm.shake.prefsLead">约一分钟。能聊什么是从你的问卷和已经发起、加入的局带过来的，可以改。婚姻、择偶和微信不会出现在这里。保存之后，只和同性、也打开了摇人的同学互相看见。</p>
+    <form method="post" action="{{ url_for('community.prefs') }}" class="community-form">
+        <input type="hidden" name="csrf" value="{{ community_csrf }}">
+        <input type="hidden" name="next" value="{{ next_kind }}">
+        {% if community_user.gender not in ('male','female') %}
+        <label><span data-i18n="cm.shake.gender">我的性别</span>
+            <select name="gender" required>
+                <option value="male" data-i18n="g.male">男</option>
+                <option value="female" data-i18n="g.female">女</option>
+            </select>
+        </label>
+        {% else %}
+        <p class="community-muted">{% if community_user.gender=='male' %}<span data-i18n="cm.shake.men">你会出现在男生的摇人里。</span>{% else %}<span data-i18n="cm.shake.women">你会出现在女生的摇人里。</span>{% endif %}</p>
+        {% endif %}
+        <fieldset class="shake-topics"><legend data-i18n="cm.shake.topics">能聊什么</legend>
+            {% for topic in topics %}<label><input type="checkbox" name="topics" value="{{ topic }}" {% if topic in seed_topics %}checked{% endif %}>{{ topic }}</label>{% endfor %}
+        </fieldset>
+        <label><span data-i18n="cm.shake.note">给同学看的一句话</span>
+            <textarea name="note" maxlength="300" rows="3" placeholder="例：周末想找人一起自习，也可以只是吃饭聊天" data-i18n-ph="cm.shake.notePh">{{ seed_note }}</textarea>
+        </label>
+        <label class="community-checkbox"><input type="checkbox" name="looking" value="1" {% if looking|default(true) %}checked{% endif %}><span data-i18n="cm.shake.looking">在摇人里展示我</span></label>
+        <button type="submit" class="community-primary" data-i18n="cm.shake.save">保存，开始摇人</button>
+    </form>
+</div>
+{% endblock %}

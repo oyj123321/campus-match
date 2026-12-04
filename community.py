@@ -109,6 +109,9 @@ def shared():
                 states=STATES, actions=ACTIONS,
                 community_user=getattr(g, "community_user", None),
                 community_csrf=session.get("community_csrf", ""),
+                shake=getattr(g, "shake", ""),
+                shake_waiting=(__import__("shake").waiting_count(g.community_user.id)
+                               if getattr(g, "community_user", None) else 0),
                 plan_active=plan_active, plan_when=plan_when, public_name=public_name,
                 macau_clock=now.strftime("%m-%d %H:%M"),
                 macau_min=now.strftime("%Y-%m-%dT%H:%M"))
@@ -753,3 +756,9 @@ def purge_community(user_id):
     Audit.query.filter_by(user_id=user_id).update({"user_id": None}, synchronize_session=False)
     for model in (Reaction, Report, Ban, Limit):
         model.query.filter_by(user_id=user_id).delete(synchronize_session=False)
+    from shake import purge_shake
+    purge_shake(user_id)
+
+
+import shake
+shake.attach(bp)

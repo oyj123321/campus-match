@@ -55,7 +55,7 @@ python tunnel.py
 | [`docs/ops-maintenance.md`](docs/ops-maintenance.md) | 日常维护、排障、如何查看/备份数据库 |
 | [`scripts/README-backup.md`](scripts/README-backup.md) | 每 3 天从云机拉库到本机（Windows 计划任务） |
 | [`docs/mvp-roadmap.md`](docs/mvp-roadmap.md) | MVP 路线图 |
-| [`docs/find-friends.md`](docs/find-friends.md) | 找朋友备忘（未实现，和找搭子分开） |
+| [`docs/find-friends.md`](docs/find-friends.md) | 找搭子里的摇人 |
 | [`docs/paid-in-app-chat.md`](docs/paid-in-app-chat.md) | 付费站内聊天备忘（未实现，先接找朋友） |
 | [`CHANGELOG.md`](CHANGELOG.md) | 版本变更记录 |
 

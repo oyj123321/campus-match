@@ -2,6 +2,9 @@
 {% from "community_icons.html" import icon, seat_row %}
 {% block community_content %}
 <div class="community-grid"><section>
+    {% if view=='all' and community_user %}
+    <p class="community-notice"><span data-i18n="cm.shake.feed">已经有一场局，就在下面发起或加入。还没有具体的事，可以先</span> <a href="/community/shake" data-i18n="cm.tab.shake">摇人</a>。</p>
+    {% endif %}
     {% if view=='all' %}
     <form class="community-filters" method="get">
         <p class="community-filter-note" data-i18n="cm.filter.hint">下面是还没到截止时间的局，也包括一直找人的。活动、学校、时间、性别、费用和空位可以一起选，改完马上生效。</p>

@@ -1,0 +1,165 @@
+import json
+import unittest
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from flask import Flask
+
+from community import bp, purge_community
+from models import (db, User, CommunityEntry as Entry, CommunityMember as Member,
+                    ShakeCard, ShakeNod, ShakeAsk, ShakeDay)
+from shake import seed_for
+
+
+class ShakeTests(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__, template_folder=str(Path(__file__).resolve().parents[1] / "templates"))
+        self.app.config.update(TESTING=True, SECRET_KEY="shake-tests", SQLALCHEMY_DATABASE_URI="sqlite:///:memory:")
+        db.init_app(self.app)
+        self.app.register_blueprint(bp)
+        self.ctx = self.app.app_context()
+        self.ctx.push()
+        db.create_all()
+        self.me = self.make("me@school.test", "我", "female", school="澳大")
+        self.her = self.make("her@school.test", "小夏", "female", school="澳大")
+        self.him = self.make("him@school.test", "小冬", "male", school="澳大")
+        db.session.commit()
+        self.client = self.app.test_client()
+        self.login(self.me)
+
+    def tearDown(self):
+        db.session.remove()
+        db.drop_all()
+        self.ctx.pop()
+
+    def make(self, email, name, gender, school="澳大", **extra):
+        user = User(email=email, school=school, name=name, gender=gender, email_verified=True, **extra)
+        db.session.add(user)
+        db.session.flush()
+        return user
+
+    def login(self, user):
+        with self.client.session_transaction() as session:
+            session.clear()
+            session["user_id"] = user.id
+            session["community_csrf"] = "test-csrf"
+
+    def post(self, url, **data):
+        return self.client.post(url, data={"csrf": "test-csrf", **data})
+
+    def card(self, user, topics=None, note="周末想自习"):
+        db.session.add(ShakeCard(user_id=user.id, looking=True,
+                                 topics_json=json.dumps(topics or ["学习"], ensure_ascii=False), note=note))
+        db.session.commit()
+
+    def test_seed_uses_interests_and_squads_not_romance(self):
+        self.me.bio = "喜欢安静的图书馆"
+        self.me.answers = {"5": 1, "25": ["喜剧"], "28": ["不玩游戏"], "30": ["跑步/健身"]}
+        self.me.wechat_id = "secret-wx"
+        db.session.add(Entry(author_id=self.me.id, school=self.me.school, category="study",
+                             title="自习", body="一起", place="图书馆", capacity=4, fee="free",
+                             starts_at=datetime.utcnow() + timedelta(days=1)))
+        db.session.commit()
+        topics, note = seed_for(self.me)
+        self.assertIn("看电影", topics)
+        self.assertIn("跑步/健身", topics)
+        self.assertIn("学习", topics)
+        self.assertNotIn("打游戏", topics)
+        self.assertEqual(note, "喜欢安静的图书馆")
+        self.assertNotIn("secret-wx", note)
+
+    def test_same_gender_only_and_email_after_both_nod(self):
+        self.card(self.me)
+        self.card(self.her)
+        self.him.wechat_id = "hidden-wechat"
+        self.card(self.him, note="男生的话")
+        page = self.client.get("/community/shake")
+        self.assertIn("小夏", page.get_data(as_text=True))
+        self.assertNotIn("小冬", page.get_data(as_text=True))
+        self.assertNotIn("hidden-wechat", page.get_data(as_text=True))
+        self.assertNotIn(self.her.email, page.get_data(as_text=True))
+        self.post("/community/shake/nod", to_id=self.her.id, message="一起自习？")
+        still = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertNotIn(self.her.email, still)
+        self.login(self.her)
+        self.post("/community/shake/nod", to_id=self.me.id)
+        opened = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertIn(self.me.email, opened)
+        self.assertNotIn("hidden-wechat", opened)
+
+    def test_someone_without_a_card_is_not_listed(self):
+        self.card(self.me)
+        page = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertNotIn("小夏", page)
+
+    def test_daily_greeting_cap(self):
+        self.card(self.me)
+        for index in range(9):
+            other = self.make(f"p{index}@school.test", f"同学{index}", "female")
+            self.card(other)
+        db.session.commit()
+        ids = [row.user_id for row in ShakeCard.query.filter(ShakeCard.user_id != self.me.id)]
+        for other_id in ids[:8]:
+            response = self.post("/community/shake/nod", to_id=other_id)
+            self.assertEqual(response.status_code, 302)
+        blocked = self.post("/community/shake/nod", to_id=ids[8])
+        self.assertEqual(blocked.status_code, 429)
+
+    def test_three_new_batches_then_stop(self):
+        self.card(self.me)
+        for index in range(13):
+            other = self.make(f"b{index}@school.test", f"批次{index}", "female")
+            self.card(other)
+        self.client.get("/community/shake")
+        self.post("/community/shake/draw", kind="person")
+        self.post("/community/shake/draw", kind="person")
+        self.post("/community/shake/draw", kind="person")
+        row = ShakeDay.query.filter_by(user_id=self.me.id, kind="person").one()
+        self.assertEqual(len(json.loads(row.pages_json)), 3)
+
+    def test_apply_then_accept_takes_a_seat(self):
+        self.card(self.me, topics=["学习"])
+        self.card(self.her, topics=["学习"])
+        plan = Entry(author_id=self.me.id, school="澳大", category="study", title="图书馆",
+                     body="安静", place="图书馆", capacity=3, fee="free",
+                     starts_at=datetime.utcnow() + timedelta(days=1))
+        db.session.add(plan)
+        db.session.commit()
+        self.login(self.her)
+        self.client.get("/community/shake/squads")
+        response = self.post("/community/shake/apply", plan_id=plan.id, message="我可以带书")
+        self.assertEqual(response.status_code, 302)
+        self.login(self.me)
+        ask = ShakeAsk.query.filter_by(kind="apply").one()
+        self.post(f"/community/shake/asks/{ask.id}", decision="accept")
+        seat = Member.query.filter_by(plan_id=plan.id, user_id=self.her.id).one()
+        self.assertEqual(seat.state, "going")
+
+    def test_invite_then_accept(self):
+        self.card(self.me)
+        self.card(self.her)
+        plan = Entry(author_id=self.me.id, school="澳大", category="meal", title="晚饭",
+                     body="食堂", place="食堂", capacity=3, fee="aa",
+                     starts_at=datetime.utcnow() + timedelta(days=1))
+        db.session.add(plan)
+        db.session.commit()
+        self.post("/community/shake/invite", plan_id=plan.id, to_id=self.her.id)
+        self.login(self.her)
+        ask = ShakeAsk.query.filter_by(kind="invite").one()
+        self.post(f"/community/shake/asks/{ask.id}", decision="accept")
+        self.assertIsNotNone(Member.query.filter_by(plan_id=plan.id, user_id=self.her.id).first())
+
+    def test_note_rejects_contact_and_purge_clears_rows(self):
+        saved = self.post("/community/shake/prefs", topics="学习", note="加我 wechat abc", looking="1")
+        self.assertEqual(saved.status_code, 400)
+        self.post("/community/shake/prefs", topics="学习", note="只是想认识同学", looking="1")
+        self.assertIsNotNone(db.session.get(ShakeCard, self.me.id))
+        self.post("/community/shake/nod", to_id=self.her.id)
+        purge_community(self.me.id)
+        db.session.commit()
+        self.assertIsNone(db.session.get(ShakeCard, self.me.id))
+        self.assertEqual(ShakeNod.query.filter_by(from_id=self.me.id).count(), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

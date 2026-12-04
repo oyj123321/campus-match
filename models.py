@@ -660,6 +660,60 @@ class RoommateSeat(db.Model):
     pair_id = db.Column(db.Integer, db.ForeignKey("roommate_pairs.id"), nullable=False)
 
 
+class ShakeCard(db.Model):
+    """One friend card inside 找搭子. Seeded from the account, shown only after the person saves it."""
+    __tablename__ = "shake_cards"
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
+    looking = db.Column(db.Boolean, nullable=False, default=True)
+    topics_json = db.Column(db.Text, nullable=False, default="[]")
+    note = db.Column(db.String(300), nullable=False, default="")
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user = db.relationship("User", lazy="joined")
+
+
+class ShakeSeen(db.Model):
+    __tablename__ = "shake_seen"
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
+    kind = db.Column(db.String(16), primary_key=True)
+    target_id = db.Column(db.Integer, primary_key=True)
+    seen_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
+class ShakeDay(db.Model):
+    """Pages already drawn today, so 上一页 stays put. day is the Macau calendar date."""
+    __tablename__ = "shake_days"
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
+    kind = db.Column(db.String(16), primary_key=True)
+    day = db.Column(db.String(10), primary_key=True)
+    pages_json = db.Column(db.Text, nullable=False, default="[]")
+
+
+class ShakeNod(db.Model):
+    """A greeting. School email appears only after the two nods are both accepted."""
+    __tablename__ = "shake_nods"
+    __table_args__ = (db.UniqueConstraint("from_id", "to_id"),)
+    id = db.Column(db.Integer, primary_key=True)
+    from_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    to_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    message = db.Column(db.String(200), nullable=False, default="")
+    status = db.Column(db.String(16), nullable=False, default="pending")
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
+class ShakeAsk(db.Model):
+    """Invite into my squad, or apply to someone else's. plan_id is the squad."""
+    __tablename__ = "shake_asks"
+    __table_args__ = (db.UniqueConstraint("from_id", "to_id", "plan_id", "kind"),)
+    id = db.Column(db.Integer, primary_key=True)
+    from_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    to_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    plan_id = db.Column(db.Integer, db.ForeignKey("community_entries.id"), nullable=False, index=True)
+    kind = db.Column(db.String(16), nullable=False)
+    message = db.Column(db.String(200), nullable=False, default="")
+    status = db.Column(db.String(16), nullable=False, default="pending")
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
 class TrafficDay(db.Model):
     """Anonymous daily page and visitor totals for the private admin dashboard."""
     __tablename__ = "traffic_days"
