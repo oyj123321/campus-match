@@ -221,16 +221,17 @@ def send_match_result_email(to_email, matches, mail_config, insight=None, reason
         )
         display_name = _html_esc(m_user.name or "(匿名)")
         mbti = match_mbti_badge(getattr(m_user, "answers", None) or {})
-        mbti_text = f"\n{mbti['type']}" if mbti else ""
+        mbti_text = f"  {mbti['type']}" if mbti else ""
         mbti_html = (
-            f'<div style="margin-top:4px;font-size:15px;font-weight:800;letter-spacing:.04em;color:#334155;white-space:nowrap;">{_html_esc(mbti["type"])}</div>'
+            '<span style="display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid #cbd5e1;'
+            'border-radius:999px;background:#f8fafc;font-family:ui-monospace,Consolas,monospace;'
+            f'font-size:12px;font-weight:700;letter-spacing:0.16em;vertical-align:1px;">{_html_esc(mbti["type"])}</span>'
             if mbti else ""
         )
         text_rows.append(
-            f"#{i} {m_user.name or '(匿名)'}\n"
+            f"#{i} {m_user.name or '(匿名)'}{mbti_text}\n"
             f"学校邮箱：{m_user.email}\n"
             f"附加联系方式：{m_user.wechat_id or '未填写'}"
-            f"{mbti_text}"
         )
         rows += f"""
             <tr>

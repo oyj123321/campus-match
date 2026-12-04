@@ -889,6 +889,11 @@ body.fest-christmas .ice-send-text {
 body.fest-christmas .wechat-line {
     color: var(--xm-ruby-deep) !important;
 }
+body.fest-christmas .mbti-code {
+    border-color: rgba(12, 42, 82, 0.28) !important;
+    background: rgba(255, 255, 255, 0.82) !important;
+    color: #0c2a52 !important;
+}
 body.fest-christmas .progress-bar-fill {
     background: linear-gradient(90deg, #38bdf8, #f59e0b, #e11d48) !important;
 }

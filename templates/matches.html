@@ -373,6 +373,7 @@ function renderMatchCards(matches, headerHtml) {
             + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
             + '<span style="font-size:1.25em;font-weight:800;color:#141413;">' + t('card.assigned') + '</span>'
             + '<span style="font-size:1.15em;font-weight:700;">' + esc(m.name) + '</span>'
+            + (m.mbti && m.mbti.type ? '<span class="mbti-code">' + esc(m.mbti.type) + '</span>' : '')
             + (m.privacy_user ? '<span class="privacy-badge">' + t('card.privacyBadge') + '</span>' : '')
             + '<span>' + (m.gender === 'male' ? t('g.male') : m.gender === 'female' ? t('g.female') : '') + '</span>'
             + (m.school ? '<span class="hint">' + esc(tSchool(m.school)) + '</span>' : '')
@@ -421,9 +422,6 @@ function renderMatchCards(matches, headerHtml) {
             html += '</div>';
         }
 
-        if (m.mbti && m.mbti.type) {
-            html += '<div class="wechat-line">' + esc(m.mbti.type) + '</div>';
-        }
         html += '<div class="wechat-line">' + t('card.email') + esc(m.email || t('card.nowechat')) + '</div>';
         html += '<div class="wechat-line">' + t('card.wechat') + esc(m.wechat_id || t('card.nowechat')) + '</div>';
         html += '<p class="hint" style="margin-top:8px;color:#b45309;">' + t('card.scam') + '</p>';
