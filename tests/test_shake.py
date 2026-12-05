@@ -68,6 +68,10 @@ class ShakeTests(unittest.TestCase):
         self.assertNotIn("打游戏", about)
         self.assertEqual(note, "")
         self.assertNotIn("secret-wx", about)
+        english, _ = seed_for(self.me, "en")
+        self.assertIn("Running/Gym", english)
+        self.assertIn("films", english)
+        self.assertIn("studying", english)
 
     def test_same_gender_only_and_email_after_both_nod(self):
         self.card(self.me)

@@ -24,7 +24,7 @@
         {% endif %}
     </nav>
     {% if not community_user %}<p class="community-notice"><span data-i18n="cm.guestNotice">未注册可先看最近 3 场正在找人的局。加入、留言和浏览全部内容，需要注册并验证学校邮箱。</span> <a href="/#step1-card" data-i18n="cm.loginArrow">注册 / 登录 →</a></p>{% endif %}
-    {% for message in get_flashed_messages() %}<p class="community-notice" role="status">{{ message }}</p>{% endfor %}
+    {% for category, message in get_flashed_messages(with_categories=true) %}<p class="community-notice" role="status" {% if category.startswith('cm.') %}data-i18n="{{ category }}"{% endif %}>{{ message }}</p>{% endfor %}
     {% block community_content %}{% endblock %}
 </div>
 {% endblock %}

@@ -88,7 +88,12 @@
         'cm.shake.peopleLead': '一次 3 位和你同性、愿意被认识的同学。看中了先点头，对方也点头才看见学校邮箱。每天可以再换一批，换过的可以翻回去。',
         'cm.shake.seen': '看过的', 'cm.shake.backRec': '回到推荐', 'cm.shake.edit': '改我的名片', 'cm.shake.again': '之前看过',
         'cm.shake.waitNod': '已点头，等对方', 'cm.shake.passed': '这次先不交换', 'cm.shake.helloPh': '一句来意，选填', 'cm.shake.nod': '点头',
-        'cm.shake.invite': '邀请进我的小队', 'cm.shake.full': '已经满了', 'cm.shake.applied': '已申请，等发起人',
+        'cm.shake.invite': '邀请进我的小队', 'cm.shake.invitedWait': '已邀请，等对方', 'cm.shake.full': '已经满了', 'cm.shake.applied': '已申请，等发起人',
+        'cm.shake.sentTitle': '你点过的头', 'cm.shake.bothNod': '两边都点头了', 'cm.shake.theyDeclined': '对方先不交换', 'cm.shake.waitThem': '等对方点头',
+        'cm.shake.saved': '名片已保存。', 'cm.shake.refreshUsed': '今天的刷新用过了。看过的可以翻回去。', 'cm.shake.noMore': '今天没有更多新人了。看过的还在。',
+        'cm.shake.alreadyOpen': '两边都点头了，可以看见学校邮箱。', 'cm.shake.alreadyNod': '你已经向这位同学点过头了。', 'cm.shake.nodSent': '已点头。对方也点头后，才能看见学校邮箱。',
+        'cm.shake.declinedFlash': '已回绝。', 'cm.shake.alreadyIn': '你已经在这场局里了。', 'cm.shake.joined': '已加入这场局。',
+        'cm.shake.alreadyThere': '这位同学已经在这场局里了。', 'cm.shake.alreadyAsked': '已经发过了，等对方回复。', 'cm.shake.invitedSent': '邀请已发给对方。',
         'cm.shake.applyPh': '给发起人的一句话，选填', 'cm.shake.apply': '申请加入',
         'cm.shake.noSeen': '还没有看过的', 'cm.shake.empty': '这一批暂时没有了', 'cm.shake.emptyBody': '愿意被认识的同学会出现在这里。也可以先发起一场小队。',
         'cm.shake.prev': '上一页', 'cm.shake.next': '下一页', 'cm.shake.draw': '换一批', 'cm.shake.today': '今天的刷新用过了',
@@ -464,7 +469,12 @@
         'cm.shake.peopleLead': '一次 3 位和你同性、願意被認識的同學。看中了先點頭，對方也點頭才看見學校信箱。每天可以再換一批，換過的可以翻回去。',
         'cm.shake.seen': '看過的', 'cm.shake.backRec': '回到推薦', 'cm.shake.edit': '改我的名片', 'cm.shake.again': '之前看過',
         'cm.shake.waitNod': '已點頭，等對方', 'cm.shake.passed': '這次先不交換', 'cm.shake.helloPh': '一句來意，選填', 'cm.shake.nod': '點頭',
-        'cm.shake.invite': '邀請進我的小隊', 'cm.shake.full': '已經滿了', 'cm.shake.applied': '已申請，等發起人',
+        'cm.shake.invite': '邀請進我的小隊', 'cm.shake.invitedWait': '已邀請，等對方', 'cm.shake.full': '已經滿了', 'cm.shake.applied': '已申請，等發起人',
+        'cm.shake.sentTitle': '你點過的頭', 'cm.shake.bothNod': '兩邊都點頭了', 'cm.shake.theyDeclined': '對方先不交換', 'cm.shake.waitThem': '等對方點頭',
+        'cm.shake.saved': '名片已保存。', 'cm.shake.refreshUsed': '今天的刷新用過了。看過的可以翻回去。', 'cm.shake.noMore': '今天沒有更多新人了。看過的還在。',
+        'cm.shake.alreadyOpen': '兩邊都點頭了，可以看見學校信箱。', 'cm.shake.alreadyNod': '你已經向這位同學點過頭了。', 'cm.shake.nodSent': '已點頭。對方也點頭後，才能看見學校信箱。',
+        'cm.shake.declinedFlash': '已回絕。', 'cm.shake.alreadyIn': '你已經在這場局裡了。', 'cm.shake.joined': '已加入這場局。',
+        'cm.shake.alreadyThere': '這位同學已經在這場局裡了。', 'cm.shake.alreadyAsked': '已經發過了，等對方回覆。', 'cm.shake.invitedSent': '邀請已發給對方。',
         'cm.shake.applyPh': '給發起人的一句話，選填', 'cm.shake.apply': '申請加入',
         'cm.shake.noSeen': '還沒有看過的', 'cm.shake.empty': '這一批暫時沒有了', 'cm.shake.emptyBody': '願意被認識的同學會出現在這裡。也可以先發起一場小隊。',
         'cm.shake.prev': '上一頁', 'cm.shake.next': '下一頁', 'cm.shake.draw': '換一批', 'cm.shake.today': '今天的刷新用過了',
@@ -836,7 +846,12 @@
         'cm.shake.peopleLead': 'Three classmates of your gender at a time. Nod first. School email appears only after both of you nod. You can refresh once today and turn back to the earlier three.',
         'cm.shake.seen': 'Seen', 'cm.shake.backRec': 'Back to suggestions', 'cm.shake.edit': 'Edit my card', 'cm.shake.again': 'Seen before',
         'cm.shake.waitNod': 'Nod sent', 'cm.shake.passed': 'Not this time', 'cm.shake.helloPh': 'A short hello, optional', 'cm.shake.nod': 'Nod',
-        'cm.shake.invite': 'Invite to my squad', 'cm.shake.full': 'Full', 'cm.shake.applied': 'Asked, waiting',
+        'cm.shake.invite': 'Invite to my squad', 'cm.shake.invitedWait': 'Invited, waiting', 'cm.shake.full': 'Full', 'cm.shake.applied': 'Asked, waiting',
+        'cm.shake.sentTitle': 'Nods you sent', 'cm.shake.bothNod': 'You both nodded', 'cm.shake.theyDeclined': 'They passed', 'cm.shake.waitThem': 'Waiting for their nod',
+        'cm.shake.saved': 'Card saved.', 'cm.shake.refreshUsed': 'Today’s refresh is used. You can turn back.', 'cm.shake.noMore': 'No one else new today. People you already saw are still here.',
+        'cm.shake.alreadyOpen': 'You both nodded. The school email is visible.', 'cm.shake.alreadyNod': 'You already nodded at this classmate.', 'cm.shake.nodSent': 'Nod sent. The school email appears after they nod too.',
+        'cm.shake.declinedFlash': 'Declined.', 'cm.shake.alreadyIn': 'You are already in this squad.', 'cm.shake.joined': 'You joined this squad.',
+        'cm.shake.alreadyThere': 'This classmate is already in the squad.', 'cm.shake.alreadyAsked': 'Already sent. Waiting for a reply.', 'cm.shake.invitedSent': 'Invite sent.',
         'cm.shake.applyPh': 'A note for the host, optional', 'cm.shake.apply': 'Ask to join',
         'cm.shake.noSeen': 'Nothing seen yet', 'cm.shake.empty': 'No one in this batch', 'cm.shake.emptyBody': 'Classmates who want to be met show up here. You can also start a squad.',
         'cm.shake.prev': 'Previous', 'cm.shake.next': 'Next', 'cm.shake.draw': 'Another batch', 'cm.shake.today': 'Today’s refresh is used',
@@ -1208,7 +1223,12 @@
         'cm.shake.peopleLead': 'Três colegas do teu género de cada vez. Primeiro um aceno. O email da escola só aparece quando os dois acenam. Podes atualizar uma vez hoje e voltar aos três anteriores.',
         'cm.shake.seen': 'Vistos', 'cm.shake.backRec': 'Voltar às sugestões', 'cm.shake.edit': 'Editar o meu cartão', 'cm.shake.again': 'Já visto',
         'cm.shake.waitNod': 'Aceno enviado', 'cm.shake.passed': 'Desta vez não', 'cm.shake.helloPh': 'Uma frase, opcional', 'cm.shake.nod': 'Acenar',
-        'cm.shake.invite': 'Convidar para o meu grupo', 'cm.shake.full': 'Cheio', 'cm.shake.applied': 'Pedido enviado',
+        'cm.shake.invite': 'Convidar para o meu grupo', 'cm.shake.invitedWait': 'Convite enviado, à espera', 'cm.shake.full': 'Cheio', 'cm.shake.applied': 'Pedido enviado',
+        'cm.shake.sentTitle': 'Acenos que enviaste', 'cm.shake.bothNod': 'Os dois acenaram', 'cm.shake.theyDeclined': 'A outra pessoa passou', 'cm.shake.waitThem': 'À espera do aceno',
+        'cm.shake.saved': 'Cartão guardado.', 'cm.shake.refreshUsed': 'A atualização de hoje já foi usada. Podes voltar atrás.', 'cm.shake.noMore': 'Não há mais gente nova hoje. Quem já viste continua aqui.',
+        'cm.shake.alreadyOpen': 'Os dois acenaram. O email da escola está visível.', 'cm.shake.alreadyNod': 'Já acenaste a esta pessoa.', 'cm.shake.nodSent': 'Aceno enviado. O email da escola aparece quando a outra pessoa também acenar.',
+        'cm.shake.declinedFlash': 'Recusado.', 'cm.shake.alreadyIn': 'Já estás neste grupo.', 'cm.shake.joined': 'Entraste neste grupo.',
+        'cm.shake.alreadyThere': 'Esta pessoa já está no grupo.', 'cm.shake.alreadyAsked': 'Já foi enviado. À espera de resposta.', 'cm.shake.invitedSent': 'Convite enviado.',
         'cm.shake.applyPh': 'Uma nota para o anfitrião, opcional', 'cm.shake.apply': 'Pedir para entrar',
         'cm.shake.noSeen': 'Ainda não viste ninguém', 'cm.shake.empty': 'Nesta leva não há mais', 'cm.shake.emptyBody': 'Quem quer ser conhecido aparece aqui. Também podes criar um grupo.',
         'cm.shake.prev': 'Anterior', 'cm.shake.next': 'Seguinte', 'cm.shake.draw': 'Outra leva', 'cm.shake.today': 'A atualização de hoje já foi usada',
@@ -1584,6 +1604,15 @@
         }
         var phs = document.querySelectorAll('[data-i18n-ph]');
         for (var j = 0; j < phs.length; j++) phs[j].setAttribute('placeholder', window.t(phs[j].getAttribute('data-i18n-ph')));
+        var seeds = document.querySelectorAll('[data-shake-text], textarea[data-shake-auto]');
+        for (var s = 0; s < seeds.length; s++) {
+            var pack = {};
+            try { pack = JSON.parse(seeds[s].getAttribute('data-shake-text') || seeds[s].getAttribute('data-seeds') || '{}'); } catch (e) {}
+            var line = pack[window.CM_LANG] || pack.zh;
+            if (!line) continue;
+            if (seeds[s].hasAttribute('data-shake-auto')) seeds[s].value = line;
+            else seeds[s].textContent = line;
+        }
         var sch = document.querySelectorAll('[data-school]');
         for (var k = 0; k < sch.length; k++) sch[k].textContent = window.tSchool(sch[k].getAttribute('data-school'));
         var bt = document.querySelectorAll('[data-batch]');

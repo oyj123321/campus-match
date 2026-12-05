@@ -66,45 +66,97 @@ def _listed(answers, qid):
     return [item for item in value if item not in _SKIP]
 
 
-def _legacy_about(card):
+_COPY = {
+    "zh": {"early": "睡得比较早", "late": "作息偏晚", "sport": "经常运动", "out": "爱出门", "home": "更喜欢宅着",
+           "likes": "平时喜欢{items}", "with": "也常找人一起{items}", "sep": "、", "join": "，", "stop": "。"},
+    "tw": {"early": "睡得比較早", "late": "作息偏晚", "sport": "經常運動", "out": "愛出門", "home": "更喜歡宅著",
+           "likes": "平時喜歡{items}", "with": "也常找人一起{items}", "sep": "、", "join": "，", "stop": "。"},
+    "en": {"early": "usually sleeps early", "late": "usually stays up late", "sport": "exercises often", "out": "likes being outside", "home": "prefers staying in",
+           "likes": "usually into {items}", "with": "often looks for company for {items}", "sep": ", ", "join": ", ", "stop": "."},
+    "pt": {"early": "costuma dormir cedo", "late": "costuma deitar-se tarde", "sport": "faz exercício com frequência", "out": "gosta de sair", "home": "prefere ficar em casa",
+           "likes": "no dia a dia gosta de {items}", "with": "também procura companhia para {items}", "sep": ", ", "join": ", ", "stop": "."},
+}
+_FIXED = {
+    "看电影": {"tw": "看電影", "en": "films", "pt": "filmes"},
+    "听音乐": {"tw": "聽音樂", "en": "music", "pt": "música"},
+    "看书": {"tw": "看書", "en": "reading", "pt": "leitura"},
+    "打游戏": {"tw": "打遊戲", "en": "games", "pt": "jogos"},
+    "运动": {"tw": "運動", "en": "sport", "pt": "desporto"},
+    "做饭": {"tw": "做飯", "en": "cooking", "pt": "cozinha"},
+    "和朋友聊天": {"tw": "和朋友聊天", "en": "talking with friends", "pt": "conversar com amigos"},
+    "学习": {"tw": "學習", "en": "studying", "pt": "estudar"},
+    "吃饭": {"tw": "吃飯", "en": "meals", "pt": "refeições"},
+    "出行": {"tw": "出行", "en": "outings", "pt": "passeios"},
+    "看演出": {"tw": "看演出", "en": "shows", "pt": "espetáculos"},
+    "开黑": {"tw": "開黑", "en": "gaming together", "pt": "jogar em grupo"},
+}
+
+
+def _tr_interest(name, lang):
+    if lang == "zh" or not name:
+        return name
+    fixed = (_FIXED.get(name) or {}).get(lang)
+    if fixed:
+        return fixed
+    from questionnaire import QUESTIONS
+    for question in QUESTIONS:
+        options = question.get("options") or []
+        if name not in options:
+            continue
+        translated = ((question.get("i18n") or {}).get(lang) or {}).get("options") or []
+        index = options.index(name)
+        if index < len(translated):
+            return translated[index]
+    return name
+
+
+def _legacy_about(card, lang="zh"):
     try:
         raw = json.loads(card.topics_json or "[]")
     except (TypeError, ValueError):
         raw = []
-    names = [item for item in raw if isinstance(item, str) and item.strip()]
+    names = [_tr_interest(item, lang) for item in raw if isinstance(item, str) and item.strip()]
     if not names:
         return ""
-    return "平时喜欢" + "、".join(names[:4]) + "。"
+    text = _COPY[lang]["likes"].format(items=_COPY[lang]["sep"].join(names[:4]))
+    return text + _COPY[lang]["stop"]
 
 
-def card_about(card):
+def card_about(card, lang="zh"):
     text = (getattr(card, "about", None) or "").strip()
-    return text or _legacy_about(card)
+    return text or _legacy_about(card, lang)
 
 
-def seed_for(user):
+def seed_pack(user):
+    return {lang: seed_for(user, lang)[0] for lang in _COPY}
+
+
+def seed_for(user, lang="zh"):
     """One plain sentence from the dating questionnaire. Romance stays out."""
     answers = _answers(user)
+    if lang not in _COPY:
+        lang = "zh"
+    copy = _COPY[lang]
     bits = []
     schedule = _scale(answers, 9)
     if schedule is not None and schedule <= 2:
-        bits.append("睡得比较早")
+        bits.append(copy["early"])
     elif schedule is not None and schedule >= 4:
-        bits.append("作息偏晚")
+        bits.append(copy["late"])
     if (_scale(answers, 11) or 3) <= 2:
-        bits.append("经常运动")
+        bits.append(copy["sport"])
     outdoors = _scale(answers, 29)
     if outdoors is not None and outdoors <= 2:
-        bits.append("爱出门")
+        bits.append(copy["out"])
     elif outdoors is not None and outdoors >= 4:
-        bits.append("更喜欢宅着")
+        bits.append(copy["home"])
     likes = []
     for item in _listed(answers, 30) + _listed(answers, 31):
         if item not in likes:
             likes.append(item)
     for item in _listed(answers, 32):
         name = _RELAX.get(item, "")
-        if name == "运动" and "经常运动" in bits:
+        if name == "运动" and copy["sport"] in bits:
             continue
         if name and name not in likes:
             likes.append(name)
@@ -135,12 +187,12 @@ def seed_for(user):
         if label and label not in categories:
             categories.append(label)
     if likes:
-        bits.append("平时喜欢" + "、".join(likes[:3]))
+        bits.append(copy["likes"].format(items=copy["sep"].join(_tr_interest(item, lang) for item in likes[:3])))
     if categories:
-        bits.append("也常找人一起" + "、".join(categories[:2]))
-    about = "，".join(bits)
+        bits.append(copy["with"].format(items=copy["sep"].join(_tr_interest(item, lang) for item in categories[:2])))
+    about = copy["join"].join(bits)
     if about:
-        about += "。"
+        about += copy["stop"]
     bio = (user.bio or "").strip()
     if bio and _has_words(bio) and not _CONTACT.search(bio):
         about = (bio if bio.endswith("。") else bio + "。") + about
@@ -280,7 +332,10 @@ def _person_cards(user, page):
         opened = (mine and mine.status == "accepted") or (theirs and theirs.status == "accepted")
         cards.append(dict(
             id=other.id, name=public_name(other), school=other.school,
-            degree=DEGREE.get(other.education_level, ""), about=card_about(card), note=card.note,
+            degree=DEGREE.get(other.education_level, ""), degree_key=other.education_level or "",
+            about=card_about(card),
+            about_pack=None if (card.about or "").strip() else {lang: card_about(card, lang) for lang in _COPY if card_about(card, lang)},
+            note=card.note,
             again=target_id in again,
             email=other.email if opened else "", opened=bool(opened),
             pending=bool(mine and mine.status == "pending" and not opened),
@@ -351,7 +406,8 @@ def prefs():
     g.shake = "card"
     if request.method == "GET":
         card = _card(user.id)
-        suggested, _ = seed_for(user)
+        pack = seed_pack(user)
+        suggested = pack.get("zh") or ""
         if card:
             about, note = (card.about or "").strip(), card.note
             if not _has_words(about):
@@ -359,6 +415,7 @@ def prefs():
         else:
             about, note = suggested, ""
         return render_template("shake_prefs.html", seed_about=about, seed_note=note,
+                               seeds=pack, auto=bool(suggested and about == suggested),
                                suggested=suggested if suggested and suggested != about else "",
                                next_kind="person", saved=bool(card), looking=card.looking if card else True)
     guard_muted()
@@ -377,7 +434,7 @@ def prefs():
     card.updated_at = datetime.utcnow()
     db.session.add(card)
     db.session.commit()
-    flash("名片已保存。")
+    flash("名片已保存。", "cm.shake.saved")
     return redirect(url_for("community.people"))
 
 
@@ -393,9 +450,9 @@ def draw():
         ShakeDay, (user.id, kind, _day_key())) else 0
     pages = _load_pages(user, kind, want_new=True)
     if before >= MAX_PAGES:
-        flash("今天的刷新用过了。看过的可以翻回去。")
+        flash("今天的刷新用过了。看过的可以翻回去。", "cm.shake.refreshUsed")
     elif len(pages) == before:
-        flash("今天没有更多新人了。看过的还在。")
+        flash("今天没有更多新人了。看过的还在。", "cm.shake.noMore")
     return redirect(url_for("community.people", page=max(len(pages) - 1, 0)))
 
 
@@ -409,10 +466,10 @@ def _open_nod(user, other, message):
     theirs = ShakeNod.query.filter_by(from_id=other.id, to_id=user.id).first()
     completing = bool(theirs and theirs.status == "pending")
     if mine and mine.status == "accepted":
-        flash("两边都点头了，可以看见学校邮箱。")
+        flash("两边都点头了，可以看见学校邮箱。", "cm.shake.alreadyOpen")
         return False
     if mine and mine.status == "pending" and not completing:
-        flash("你已经向这位同学点过头了。")
+        flash("你已经向这位同学点过头了。", "cm.shake.alreadyNod")
         return False
     if not completing:
         _spend_ask(user)
@@ -430,9 +487,10 @@ def _open_nod(user, other, message):
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        flash("你已经向这位同学点过头了。")
+        flash("你已经向这位同学点过头了。", "cm.shake.alreadyNod")
         return False
-    flash("两边都点头了，可以看见学校邮箱。" if status == "accepted" else "已点头。对方也点头后，才能看见学校邮箱。")
+    flash("两边都点头了，可以看见学校邮箱。" if status == "accepted" else "已点头。对方也点头后，才能看见学校邮箱。",
+          "cm.shake.alreadyOpen" if status == "accepted" else "cm.shake.nodSent")
     return True
 
 
@@ -464,7 +522,7 @@ def answer_nod(nod_id):
     if request.form.get("decision") == "decline":
         row.status = "declined"
         db.session.commit()
-        flash("已回绝。")
+        flash("已回绝。", "cm.shake.declinedFlash")
         return redirect(url_for("community.inbox"))
     other = db.session.get(User, row.from_id)
     if request.form.get("decision") != "accept" or not other:
@@ -520,7 +578,7 @@ def answer_ask(ask_id):
     if decision == "decline":
         ask.status = "declined"
         db.session.commit()
-        flash("已回绝。")
+        flash("已回绝。", "cm.shake.declinedFlash")
         return redirect(url_for("community.inbox"))
     if decision != "accept":
         abort(400, "页面已过期，请刷新后重试。")
@@ -543,9 +601,9 @@ def answer_ask(ask_id):
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        flash("你已经在这场局里了。")
+        flash("你已经在这场局里了。", "cm.shake.alreadyIn")
         return redirect(url_for("community.inbox"))
-    flash("已加入这场局。")
+    flash("已加入这场局。", "cm.shake.joined")
     return redirect(url_for("community.detail", post_id=plan.id))
 
 
@@ -575,15 +633,15 @@ def _send_ask():
     if not _audience_ok(plan, other) or not _open_seat(plan):
         abort(400, "这场局现在进不去。")
     if Member.query.filter_by(plan_id=plan.id, user_id=other.id, state="going").first():
-        flash("这位同学已经在这场局里了。")
+        flash("这位同学已经在这场局里了。", "cm.shake.alreadyThere")
         return redirect(request.referrer or url_for("community.detail", post_id=plan.id))
     kind = "invite"
     existing = ShakeAsk.query.filter_by(from_id=user.id, to_id=other_id, plan_id=plan.id, kind=kind).first()
     if existing and existing.status == "pending":
-        flash("已经发过了，等对方回复。")
+        flash("已经发过了，等对方回复。", "cm.shake.alreadyAsked")
         return redirect(request.referrer or url_for("community.people"))
     if existing and existing.status == "accepted":
-        flash("已经在这场局里了。")
+        flash("已经在这场局里了。", "cm.shake.alreadyIn")
         return redirect(request.referrer or url_for("community.detail", post_id=plan.id))
     _spend_ask(user)
     if existing:
@@ -593,7 +651,7 @@ def _send_ask():
     else:
         db.session.add(ShakeAsk(from_id=user.id, to_id=other_id, plan_id=plan.id, kind=kind, message=message))
     db.session.commit()
-    flash("邀请已发给对方。")
+    flash("邀请已发给对方。", "cm.shake.invitedSent")
     return redirect(request.referrer or url_for("community.inbox"))
 
 
