@@ -666,6 +666,7 @@ class ShakeCard(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
     looking = db.Column(db.Boolean, nullable=False, default=True)
     topics_json = db.Column(db.Text, nullable=False, default="[]")
+    about = db.Column(db.String(300), nullable=False, default="")
     note = db.Column(db.String(300), nullable=False, default="")
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     user = db.relationship("User", lazy="joined")

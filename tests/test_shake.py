@@ -60,13 +60,14 @@ class ShakeTests(unittest.TestCase):
                              title="自习", body="一起", place="图书馆", capacity=4, fee="free",
                              starts_at=datetime.utcnow() + timedelta(days=1)))
         db.session.commit()
-        topics, note = seed_for(self.me)
-        self.assertIn("看电影", topics)
-        self.assertIn("跑步/健身", topics)
-        self.assertIn("学习", topics)
-        self.assertNotIn("打游戏", topics)
-        self.assertEqual(note, "喜欢安静的图书馆")
-        self.assertNotIn("secret-wx", note)
+        about, note = seed_for(self.me)
+        self.assertIn("看电影", about)
+        self.assertIn("跑步/健身", about)
+        self.assertIn("学习", about)
+        self.assertIn("喜欢安静的图书馆", about)
+        self.assertNotIn("打游戏", about)
+        self.assertEqual(note, "")
+        self.assertNotIn("secret-wx", about)
 
     def test_same_gender_only_and_email_after_both_nod(self):
         self.card(self.me)
@@ -141,9 +142,9 @@ class ShakeTests(unittest.TestCase):
         self.assertIsNotNone(Member.query.filter_by(plan_id=plan.id, user_id=self.her.id).first())
 
     def test_note_rejects_contact_and_purge_clears_rows(self):
-        saved = self.post("/community/shake/prefs", topics="学习", note="加我 wechat abc", looking="1")
+        saved =         self.post("/community/shake/prefs", about="喜欢看书", note="加我 wechat abc", looking="1")
         self.assertEqual(saved.status_code, 400)
-        self.post("/community/shake/prefs", topics="学习", note="只是想认识同学", looking="1")
+        self.post("/community/shake/prefs", about="喜欢安静地看书", note="想找人一起自习", looking="1")
         self.assertIsNotNone(db.session.get(ShakeCard, self.me.id))
         self.post("/community/shake/nod", to_id=self.her.id)
         purge_community(self.me.id)

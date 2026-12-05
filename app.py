@@ -2100,8 +2100,10 @@ def ensure_schema():
     db.create_all()
     from community import ensure_community_columns
     from roommates import ensure_roommate_columns
+    from shake import ensure_shake_columns
     ensure_community_columns()
     ensure_roommate_columns()
+    ensure_shake_columns()
     try:
         deletion_cols = {c["name"] for c in inspect(db.engine).get_columns("account_deletions")}
     except Exception:

@@ -10,9 +10,8 @@
     {% for item in items %}
     <article class="community-card">
         <div class="community-meta"><span>{{ item.name }}</span><span>{{ item.school }}</span>{% if item.degree %}<span>{{ item.degree }}</span>{% endif %}{% if item.again %}<span data-i18n="cm.shake.again">之前看过</span>{% endif %}</div>
-        {% if item.reasons %}<p class="shake-why">{{ item.reasons|join(' · ') }}</p>{% endif %}
-        {% if item.topics %}<div class="community-facts">{% for topic in item.topics %}<span>{{ topic }}</span>{% endfor %}</div>{% endif %}
-        {% if item.note %}<p class="community-excerpt">{{ item.note }}</p>{% endif %}
+        {% if item.about %}<p class="shake-about">{{ item.about }}</p>{% endif %}
+        {% if item.note %}<p class="shake-note"><span data-i18n="cm.shake.note">备注</span> {{ item.note }}</p>{% endif %}
         <div class="shake-row">
             {% if item.opened %}
             <span class="community-tag">{{ item.email }}</span>

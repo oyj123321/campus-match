@@ -12,12 +12,6 @@ from models import (db, User, CommunityEntry as Entry, CommunityMember as Member
 BATCH = 4
 MAX_PAGES = 3
 ASK_CAP = 8
-TOPICS = (
-    "学习", "运动", "吃饭", "出行", "看演出", "开黑",
-    "看电影", "听歌", "看书", "打游戏", "户外", "宅家",
-    "跑步/健身", "球类运动", "游泳/水上", "瑜伽/普拉提", "徒步/登山",
-    "看展/博物馆", "音乐会/Livehouse", "话剧/音乐剧", "咖啡馆/美食探店", "和朋友聊天",
-)
 PLAN_TOPIC = {
     "study": "学习", "sport": "运动", "meal": "吃饭",
     "outing": "出行", "show": "看演出", "game": "开黑",
@@ -25,6 +19,10 @@ PLAN_TOPIC = {
 DEGREE = {"bachelor": "本科", "master": "硕士", "doctorate": "博士"}
 _CONTACT = re.compile(r"(@|微信|weixin|wechat|vx|\d{6,})", re.I)
 _SKIP = {"不玩游戏", "不太看书", "不太参加", "不运动", "什么都听"}
+_RELAX = {
+    "追剧/看电影": "看电影", "打游戏": "打游戏", "运动出汗": "运动",
+    "看书/写作": "看书", "和朋友聊天": "和朋友聊天", "做饭/烘焙": "做饭",
+}
 
 
 def waiting_count(user_id):
@@ -49,61 +47,74 @@ def _card(user_id):
     return db.session.get(ShakeCard, user_id)
 
 
-def _topics(card):
-    try:
-        raw = json.loads(card.topics_json or "[]")
-    except (TypeError, ValueError):
-        raw = []
-    return [item for item in raw if item in TOPICS]
-
-
 def _answers(user):
     raw = user.answers or {}
     return {str(key): value for key, value in raw.items()}
 
 
-def _add(bag, *names):
-    for name in names:
-        if name in TOPICS:
-            bag.add(name)
+def _scale(answers, qid):
+    try:
+        return int(answers.get(str(qid)))
+    except (TypeError, ValueError):
+        return None
+
+
+def _listed(answers, qid):
+    value = answers.get(str(qid))
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if item not in _SKIP]
+
+
+def _legacy_about(card):
+    try:
+        raw = json.loads(card.topics_json or "[]")
+    except (TypeError, ValueError):
+        raw = []
+    names = [item for item in raw if isinstance(item, str) and item.strip()]
+    if not names:
+        return ""
+    return "平时喜欢" + "、".join(names[:4]) + "。"
+
+
+def card_about(card):
+    text = (getattr(card, "about", None) or "").strip()
+    return text or _legacy_about(card)
 
 
 def seed_for(user):
-    """Bring over interests and buddy plans. Romantic answers stay out."""
+    """One plain sentence from the dating questionnaire. Romance stays out."""
     answers = _answers(user)
-    bag = set()
-
-    def listed(qid):
-        value = answers.get(str(qid))
-        if not isinstance(value, list):
-            return []
-        return [item for item in value if item not in _SKIP]
-
-    if listed(25):
-        _add(bag, "看电影")
-    if listed(26):
-        _add(bag, "听歌")
-    if listed(27):
-        _add(bag, "看书")
-    if listed(28):
-        _add(bag, "打游戏")
-    try:
-        outdoors = int(answers.get("29"))
-    except (TypeError, ValueError):
-        outdoors = None
+    bits = []
+    schedule = _scale(answers, 9)
+    if schedule is not None and schedule <= 2:
+        bits.append("睡得比较早")
+    elif schedule is not None and schedule >= 4:
+        bits.append("作息偏晚")
+    if (_scale(answers, 11) or 3) <= 2:
+        bits.append("经常运动")
+    outdoors = _scale(answers, 29)
     if outdoors is not None and outdoors <= 2:
-        _add(bag, "户外")
-    if outdoors is not None and outdoors >= 4:
-        _add(bag, "宅家")
-    for item in listed(30) + listed(31):
-        _add(bag, item)
-    relax = {
-        "追剧/看电影": "看电影", "打游戏": "打游戏", "运动出汗": "运动",
-        "看书/写作": "看书", "和朋友聊天": "和朋友聊天",
-    }
-    for item in listed(32):
-        _add(bag, relax.get(item, ""))
-    categories = set()
+        bits.append("爱出门")
+    elif outdoors is not None and outdoors >= 4:
+        bits.append("更喜欢宅着")
+    likes = []
+    if _listed(answers, 25):
+        likes.append("看电影")
+    if _listed(answers, 26):
+        likes.append("听音乐")
+    if _listed(answers, 27):
+        likes.append("看书")
+    if _listed(answers, 28):
+        likes.append("打游戏")
+    for item in _listed(answers, 30) + _listed(answers, 31):
+        if item not in likes:
+            likes.append(item)
+    for item in _listed(answers, 32):
+        name = _RELAX.get(item, "")
+        if name and name not in likes:
+            likes.append(name)
+    categories = []
     authored = db.session.query(Entry.category).filter(
         Entry.author_id == user.id, Entry.parent_id.is_(None),
         Entry.status == "published", Entry.category.in_(PLAN_CATEGORIES))
@@ -112,12 +123,20 @@ def seed_for(user):
             Member.user_id == user.id, Member.state == "going",
             Entry.category.in_(PLAN_CATEGORIES))
     for (category,) in authored.union(joined):
-        categories.add(PLAN_TOPIC.get(category, ""))
-    _add(bag, *categories)
-    note = (user.bio or "").strip()
-    if _CONTACT.search(note):
-        note = ""
-    return [topic for topic in TOPICS if topic in bag], note[:300]
+        label = PLAN_TOPIC.get(category, "")
+        if label and label not in categories:
+            categories.append(label)
+    if likes:
+        bits.append("平时喜欢" + "、".join(likes[:3]))
+    if categories:
+        bits.append("也常找人一起" + "、".join(categories[:2]))
+    about = "，".join(bits)
+    if about:
+        about += "。"
+    bio = (user.bio or "").strip()
+    if bio and not _CONTACT.search(bio):
+        about = (bio if bio.endswith("。") else bio + "。") + about
+    return about[:300], ""
 
 
 def _clean(value, maximum, empty_ok=True):
@@ -148,28 +167,21 @@ def _asks_today(user_id):
 def _need_card(user, kind):
     g.shake = "people" if kind == "person" else "squads"
     if user.gender not in ("male", "female") or not _card(user.id):
-        return render_template("shake_prefs.html", seed_topics=seed_for(user)[0],
-                               seed_note=seed_for(user)[1], topics=TOPICS, next_kind=kind)
+        about, note = seed_for(user)
+        return render_template("shake_prefs.html", seed_about=about, seed_note=note, next_kind=kind)
     return None
 
 
-def _score_person(me, mine, other, theirs):
-    shared = [topic for topic in TOPICS if topic in mine and topic in theirs]
-    reasons, score = [], 0
+def _score_person(me, other):
+    score = 0
     if me.school and me.school == other.school:
         score += 3
-        reasons.append("同校")
-    if shared:
-        score += 2 * len(shared)
-        reasons.append("都想聊" + "、".join(shared[:2]))
     if me.education_level and me.education_level == other.education_level and me.education_level in DEGREE:
         score += 1
-        reasons.append("都是" + DEGREE[me.education_level])
-    return score, reasons
+    return score
 
 
 def _ranked_people(user):
-    mine = set(_topics(_card(user.id)))
     rows = []
     cards = ShakeCard.query.filter(
         ShakeCard.looking.is_(True), ShakeCard.user_id != user.id).all()
@@ -177,8 +189,7 @@ def _ranked_people(user):
         other = card.user
         if not other or other.gender != user.gender or not other.email_verified or other.is_suspended():
             continue
-        score, reasons = _score_person(user, mine, other, set(_topics(card)))
-        rows.append((score, other.id, other, card, reasons))
+        rows.append((_score_person(user, other), other.id, other, card))
     rows.sort(key=lambda row: (-row[0], row[1]))
     return rows
 
@@ -251,11 +262,10 @@ def _person_cards(user, page):
         mine = ShakeNod.query.filter_by(from_id=user.id, to_id=target_id).first()
         theirs = incoming.get(target_id)
         opened = (mine and mine.status == "accepted") or (theirs and theirs.status == "accepted")
-        _, reasons = _score_person(user, set(_topics(_card(user.id))), other, set(_topics(card)))
         cards.append(dict(
             id=other.id, name=public_name(other), school=other.school,
-            degree=DEGREE.get(other.education_level, ""), note=card.note,
-            topics=_topics(card), reasons=reasons, again=target_id in again,
+            degree=DEGREE.get(other.education_level, ""), about=card_about(card), note=card.note,
+            again=target_id in again,
             email=other.email if opened else "", opened=bool(opened),
             pending=bool(mine and mine.status == "pending" and not opened),
             declined=bool((mine and mine.status == "declined") or (theirs and theirs.status == "declined")),
@@ -309,30 +319,44 @@ def squads_retired():
     return redirect(url_for("community.feed"))
 
 
+def ensure_shake_columns():
+    from sqlalchemy import inspect, text
+    try:
+        cols = {column["name"] for column in inspect(db.engine).get_columns("shake_cards")}
+    except Exception:
+        return
+    if cols and "about" not in cols:
+        db.session.execute(text("ALTER TABLE shake_cards ADD COLUMN about VARCHAR(300) DEFAULT ''"))
+        db.session.commit()
+
+
 def prefs():
     user = g.community_user
     g.shake = "people"
     if request.method == "GET":
         card = _card(user.id)
-        topics, note = (_topics(card), card.note) if card else seed_for(user)
-        return render_template("shake_prefs.html", seed_topics=topics, seed_note=note,
-                               topics=TOPICS, next_kind="person", saved=bool(card), looking=card.looking if card else True)
+        if card:
+            about, note = card_about(card), card.note
+        else:
+            about, note = seed_for(user)
+        return render_template("shake_prefs.html", seed_about=about, seed_note=note,
+                               next_kind="person", saved=bool(card), looking=card.looking if card else True)
     guard_muted()
     if user.gender not in ("male", "female"):
         chosen = request.form.get("gender", "")
         if chosen not in ("male", "female"):
             abort(400, "先选男或女。摇人只和同性互相看见。")
         user.gender = chosen
-    chosen_topics = [topic for topic in TOPICS if topic in request.form.getlist("topics")]
+    about = _clean(request.form.get("about", ""), 300)
     note = _clean(request.form.get("note", ""), 300)
     card = _card(user.id) or ShakeCard(user_id=user.id)
     card.looking = request.form.get("looking") == "1"
-    card.topics_json = json.dumps(chosen_topics, ensure_ascii=False)
+    card.about = about
     card.note = note
     card.updated_at = datetime.utcnow()
     db.session.add(card)
     db.session.commit()
-    flash("摇人卡片已保存。")
+    flash("名片已保存。")
     return redirect(url_for("community.people"))
 
 

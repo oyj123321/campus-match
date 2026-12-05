@@ -1,6 +1,6 @@
-.shake-topics{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.shake-topics legend{flex:1 0 100%;font-weight:700;margin-bottom:4px}
-.shake-topics label{display:flex;align-items:center;gap:6px;font-weight:400;background:#efe8d9;border-radius:999px;padding:6px 10px}
+.shake-about{margin:8px 0 0;font-size:1.05rem;line-height:1.55}
+.shake-note{margin:8px 0 0;color:#5c564c}
+.shake-note span{font-weight:700;margin-right:6px}
 .shake-why{margin:8px 0;font-weight:650}
 .shake-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .shake-row input{border:1px solid rgba(28,27,25,.14);border-radius:9px;background:#fffdf8;padding:8px 10px;font:inherit;min-width:0}
