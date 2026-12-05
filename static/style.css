@@ -203,6 +203,23 @@ body {
 .site-announcement[open] .ann-more { display: none; }
 .site-announcement[open] .ann-less { display: inline; }
 
+/* ── 被多位同学拉黑后的停用提示 ── */
+.suspend-banner {
+    background: #1c1b19;
+    color: #f3efe6;
+    position: relative;
+    z-index: 28;
+}
+.suspend-banner-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    font-size: 0.95em;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+}
+
 /* ── 未完成问卷催填条 ── */
 .incomplete-banner {
     background: rgba(28, 27, 25, 0.05);
@@ -489,6 +506,19 @@ input[type="text"]:focus, input[type="email"]:focus {
     color: #141413; border-radius: 99px; font-size: 0.85em; margin: 2px;
 }
 
+.mbti-code {
+    display: inline-block;
+    padding: 1px 8px 2px;
+    border-radius: 99px;
+    border: 1px solid rgba(28, 27, 25, 0.28);
+    background: rgba(255, 255, 255, 0.72);
+    color: #141413;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 0.72em;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.5;
+}
 .privacy-badge {
     display: inline-block;
     padding: 2px 10px;
