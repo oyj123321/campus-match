@@ -141,6 +141,24 @@ class ShakeTests(unittest.TestCase):
         self.post(f"/community/shake/asks/{ask.id}", decision="accept")
         self.assertIsNotNone(Member.query.filter_by(plan_id=plan.id, user_id=self.her.id).first())
 
+    def test_both_pending_nods_open_when_either_accepts(self):
+        self.card(self.me)
+        self.card(self.her)
+        db.session.add(ShakeNod(from_id=self.me.id, to_id=self.her.id, status="pending", message="一起自习？"))
+        db.session.add(ShakeNod(from_id=self.her.id, to_id=self.me.id, status="pending"))
+        db.session.commit()
+        self.login(self.her)
+        self.post(f"/community/shake/nods/{ShakeNod.query.filter_by(from_id=self.me.id).one().id}", decision="accept")
+        self.assertEqual(ShakeNod.query.filter_by(status="accepted").count(), 2)
+        opened = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertIn(self.me.email, opened)
+
+    def test_clearing_about_does_not_restore_old_topics(self):
+        self.card(self.me, topics=["学习", "看书"], note="想找人自习")
+        self.post("/community/shake/prefs", about="", note="想找人自习", looking="1")
+        page = self.client.get("/community/shake/prefs").get_data(as_text=True)
+        self.assertNotIn("平时喜欢学习", page)
+
     def test_note_rejects_contact_and_purge_clears_rows(self):
         saved =         self.post("/community/shake/prefs", about="喜欢看书", note="加我 wechat abc", looking="1")
         self.assertEqual(saved.status_code, 400)
