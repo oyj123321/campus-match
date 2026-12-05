@@ -58,6 +58,8 @@ body.fest-christmas {
         radial-gradient(ellipse 58% 40% at 16% 18%, rgba(94, 234, 212, 0.26), transparent 66%),
         radial-gradient(circle at 50% 94%, rgba(255, 255, 255, 0.55), transparent 52%),
         linear-gradient(180deg, #0f3a6d 0%, #1a5da3 36%, #348cd1 72%, #8bd0fa 100%) !important;
+    background-repeat: no-repeat !important;
+    background-size: auto !important;
     background-attachment: fixed;
     color: var(--xm-ink) !important;
 }
