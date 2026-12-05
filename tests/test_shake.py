@@ -106,17 +106,19 @@ class ShakeTests(unittest.TestCase):
         blocked = self.post("/community/shake/nod", to_id=ids[8])
         self.assertEqual(blocked.status_code, 429)
 
-    def test_three_new_batches_then_stop(self):
+    def test_one_refresh_shows_three_then_stops(self):
         self.card(self.me)
-        for index in range(13):
+        for index in range(8):
             other = self.make(f"b{index}@school.test", f"批次{index}", "female")
             self.card(other)
         self.client.get("/community/shake")
         self.post("/community/shake/draw", kind="person")
         self.post("/community/shake/draw", kind="person")
-        self.post("/community/shake/draw", kind="person")
         row = ShakeDay.query.filter_by(user_id=self.me.id, kind="person").one()
-        self.assertEqual(len(json.loads(row.pages_json)), 3)
+        pages = json.loads(row.pages_json)
+        self.assertEqual(len(pages), 2)
+        self.assertEqual(len(pages[0]["ids"]), 3)
+        self.assertEqual(len(pages[1]["ids"]), 3)
 
     def test_shake_squads_returns_to_the_open_board(self):
         self.card(self.me)

@@ -9,8 +9,8 @@ from sqlalchemy.exc import IntegrityError
 from models import (db, User, CommunityEntry as Entry, CommunityMember as Member,
                     ShakeCard, ShakeSeen, ShakeDay, ShakeNod, ShakeAsk)
 
-BATCH = 4
-MAX_PAGES = 3
+BATCH = 3
+MAX_PAGES = 2
 ASK_CAP = 8
 PLAN_TOPIC = {
     "study": "学习", "sport": "运动", "meal": "吃饭",
@@ -392,8 +392,10 @@ def draw():
     before = len(json.loads(db.session.get(ShakeDay, (user.id, kind, _day_key())).pages_json)) if db.session.get(
         ShakeDay, (user.id, kind, _day_key())) else 0
     pages = _load_pages(user, kind, want_new=True)
-    if len(pages) == before:
-        flash("今天的新推荐先到这里。看过的还在。")
+    if before >= MAX_PAGES:
+        flash("今天的刷新用过了。看过的可以翻回去。")
+    elif len(pages) == before:
+        flash("今天没有更多新人了。看过的还在。")
     return redirect(url_for("community.people", page=max(len(pages) - 1, 0)))
 
 
