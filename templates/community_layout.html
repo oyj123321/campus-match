@@ -15,6 +15,7 @@
         <a href="/community" data-i18n="cm.tab.discover" {% if not shake and view|default('detail')=='all' %}aria-current="page"{% endif %}>正在找人</a>
         {% if community_user %}
         <a href="/community/shake" data-i18n="cm.tab.shake" {% if shake=='people' %}aria-current="page"{% endif %}>摇人</a>
+        <a href="/community/shake/prefs" data-i18n="cm.tab.shakeCard" {% if shake=='card' %}aria-current="page"{% endif %}>我的名片</a>
         <a href="/community/shake/inbox" data-i18n="cm.tab.inbox" {% if shake=='inbox' %}aria-current="page"{% endif %}>招呼{% if shake_waiting %} {{ shake_waiting }}{% endif %}</a>
         <a href="/community?view=joined" data-i18n="cm.tab.joined" {% if view|default('')=='joined' %}aria-current="page"{% endif %}>我加入的</a>
         <a href="/community?view=mine" data-i18n="cm.tab.mine" {% if view|default('')=='mine' %}aria-current="page"{% endif %}>我发起的</a>

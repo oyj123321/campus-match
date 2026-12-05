@@ -167,7 +167,7 @@ def _asks_today(user_id):
 
 
 def _need_card(user, kind):
-    g.shake = "people" if kind == "person" else "squads"
+    g.shake = "card"
     if user.gender not in ("male", "female") or not _card(user.id):
         about, note = seed_for(user)
         return render_template("shake_prefs.html", seed_about=about, seed_note=note, next_kind=kind)
@@ -338,7 +338,7 @@ def ensure_shake_columns():
 
 def prefs():
     user = g.community_user
-    g.shake = "people"
+    g.shake = "card"
     if request.method == "GET":
         card = _card(user.id)
         if card:

@@ -5,7 +5,7 @@
         <span data-i18n="cm.shake.peopleLead">一次 4 位和你同性、愿意被认识的同学。看中了先点头，对方也点头才看见学校邮箱。今天换过的可以翻回去。</span>
         {% if seen_only %}<a href="{{ url_for('community.people') }}" data-i18n="cm.shake.backRec">回到推荐</a>
         {% else %}<a href="{{ url_for('community.seen_people') }}"><span data-i18n="cm.shake.seen">看过的</span>{% if seen_count %}（{{ seen_count }}）{% endif %}</a>{% endif %}
-        · <a href="{{ url_for('community.prefs') }}" data-i18n="cm.shake.edit">改卡片</a>
+        · <a href="{{ url_for('community.prefs') }}" data-i18n="cm.shake.edit">改我的名片</a>
     </p>
     {% for item in items %}
     <article class="community-card">
