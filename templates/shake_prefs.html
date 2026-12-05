@@ -18,8 +18,14 @@
         <p class="community-muted">{% if community_user.gender=='male' %}<span data-i18n="cm.shake.men">你会出现在男生的摇人里。</span>{% else %}<span data-i18n="cm.shake.women">你会出现在女生的摇人里。</span>{% endif %}</p>
         {% endif %}
         <label><span data-i18n="cm.shake.about">我是个什么样的人</span>
+            {% if suggested %}
+            <span class="community-muted"><span data-i18n="cm.shake.fromQuiz">问卷里可以摘成</span>：{{ suggested }}
+                <button type="button" id="use-quiz" data-i18n="cm.shake.useQuiz">填进上面</button>
+            </span>
+            {% endif %}
             <textarea name="about" maxlength="300" rows="4" placeholder="例：作息偏晚，爱看书，周末通常在图书馆" data-i18n-ph="cm.shake.aboutPh">{{ seed_about }}</textarea>
         </label>
+        {% if suggested %}<script>document.getElementById("use-quiz").onclick=function(){document.querySelector("[name=about]").value={{ suggested|tojson }};};</script>{% endif %}
         <label><span data-i18n="cm.shake.note">备注</span>
             <textarea name="note" maxlength="300" rows="3" placeholder="想认识什么样的人，写在这里" data-i18n-ph="cm.shake.notePh">{{ seed_note }}</textarea>
         </label>

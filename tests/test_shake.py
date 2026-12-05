@@ -153,6 +153,19 @@ class ShakeTests(unittest.TestCase):
         opened = self.client.get("/community/shake").get_data(as_text=True)
         self.assertIn(self.me.email, opened)
 
+    def test_questionnaire_fills_a_blank_or_numeric_card(self):
+        self.card(self.me, topics=[], note="111")
+        card = db.session.get(ShakeCard, self.me.id)
+        card.about = "11111"
+        self.me.answers = {"9": 1, "11": 1, "29": 1, "30": ["游泳/水上"], "31": ["音乐会/Livehouse"]}
+        self.me.bio = "111"
+        db.session.commit()
+        page = self.client.get("/community/shake/prefs").get_data(as_text=True)
+        self.assertIn("睡得比较早", page)
+        self.assertIn("游泳/水上", page)
+        self.assertIn("音乐会/Livehouse", page)
+        self.assertNotIn(">11111<", page)
+
     def test_clearing_about_does_not_restore_old_topics(self):
         self.card(self.me, topics=["学习", "看书"], note="想找人自习")
         self.post("/community/shake/prefs", about="", note="想找人自习", looking="1")

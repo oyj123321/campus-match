@@ -99,20 +99,26 @@ def seed_for(user):
     elif outdoors is not None and outdoors >= 4:
         bits.append("更喜欢宅着")
     likes = []
-    if _listed(answers, 25):
-        likes.append("看电影")
-    if _listed(answers, 26):
-        likes.append("听音乐")
-    if _listed(answers, 27):
-        likes.append("看书")
-    if _listed(answers, 28):
-        likes.append("打游戏")
     for item in _listed(answers, 30) + _listed(answers, 31):
         if item not in likes:
             likes.append(item)
     for item in _listed(answers, 32):
         name = _RELAX.get(item, "")
+        if name == "运动" and "经常运动" in bits:
+            continue
         if name and name not in likes:
+            likes.append(name)
+    generic = []
+    if _listed(answers, 25):
+        generic.append("看电影")
+    if _listed(answers, 26):
+        generic.append("听音乐")
+    if _listed(answers, 27):
+        generic.append("看书")
+    if _listed(answers, 28):
+        generic.append("打游戏")
+    for name in generic:
+        if name not in likes:
             likes.append(name)
     categories = []
     authored = db.session.query(Entry.category).filter(
@@ -136,9 +142,13 @@ def seed_for(user):
     if about:
         about += "。"
     bio = (user.bio or "").strip()
-    if bio and not _CONTACT.search(bio):
+    if bio and _has_words(bio) and not _CONTACT.search(bio):
         about = (bio if bio.endswith("。") else bio + "。") + about
     return about[:300], ""
+
+
+def _has_words(text):
+    return bool(re.search(r"[A-Za-z\u4e00-\u9fff]", text or ""))
 
 
 def _clean(value, maximum, empty_ok=True):
@@ -341,11 +351,15 @@ def prefs():
     g.shake = "card"
     if request.method == "GET":
         card = _card(user.id)
+        suggested, _ = seed_for(user)
         if card:
-            about, note = card_about(card), card.note
+            about, note = (card.about or "").strip(), card.note
+            if not _has_words(about):
+                about = suggested or card_about(card)
         else:
-            about, note = seed_for(user)
+            about, note = suggested, ""
         return render_template("shake_prefs.html", seed_about=about, seed_note=note,
+                               suggested=suggested if suggested and suggested != about else "",
                                next_kind="person", saved=bool(card), looking=card.looking if card else True)
     guard_muted()
     if user.gender not in ("male", "female"):
