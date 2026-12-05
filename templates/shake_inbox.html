@@ -2,7 +2,7 @@
 {% block community_content %}
 <div class="community-compose">
     <h2 data-i18n="cm.shake.inbox">招呼</h2>
-    <p class="community-muted" data-i18n="cm.shake.inboxLead">点头、邀请进小队、申请加入，都在这里。学校邮箱只在两边都点头之后出现。</p>
+    <p class="community-muted" data-i18n="cm.shake.inboxLead">点头和邀请进小队都在这里。学校邮箱只在两边都点头之后出现。</p>
     {% if opened %}
     <article class="community-card"><h2 data-i18n="cm.shake.opened">可以写信了</h2>
         {% for item in opened %}<p><b>{{ item.name }}</b> · {{ item.email }}{% if item.message %}<br><span class="community-muted">{{ item.message }}</span>{% endif %}</p>{% endfor %}
@@ -31,5 +31,14 @@
         {% endfor %}
         {% if not incoming_nods and not incoming_asks %}<p class="community-muted" data-i18n="cm.shake.quiet">现在没有要回的招呼。</p>{% endif %}
     </article>
+    {% if outgoing_nods %}
+    <article class="community-card"><h2>你点过的头</h2>
+        {% for row in outgoing_nods %}
+        <p><b>{{ person(row.to_id) }}</b>
+            {% if row.status=='accepted' %}两边都点头了{% elif row.status=='declined' %}对方先不交换{% else %}等对方点头{% endif %}
+            {% if row.message %}：{{ row.message }}{% endif %}</p>
+        {% endfor %}
+    </article>
+    {% endif %}
 </div>
 {% endblock %}

@@ -117,23 +117,14 @@ class ShakeTests(unittest.TestCase):
         row = ShakeDay.query.filter_by(user_id=self.me.id, kind="person").one()
         self.assertEqual(len(json.loads(row.pages_json)), 3)
 
-    def test_apply_then_accept_takes_a_seat(self):
-        self.card(self.me, topics=["学习"])
-        self.card(self.her, topics=["学习"])
-        plan = Entry(author_id=self.me.id, school="澳大", category="study", title="图书馆",
-                     body="安静", place="图书馆", capacity=3, fee="free",
-                     starts_at=datetime.utcnow() + timedelta(days=1))
-        db.session.add(plan)
-        db.session.commit()
-        self.login(self.her)
-        self.client.get("/community/shake/squads")
-        response = self.post("/community/shake/apply", plan_id=plan.id, message="我可以带书")
-        self.assertEqual(response.status_code, 302)
-        self.login(self.me)
-        ask = ShakeAsk.query.filter_by(kind="apply").one()
-        self.post(f"/community/shake/asks/{ask.id}", decision="accept")
-        seat = Member.query.filter_by(plan_id=plan.id, user_id=self.her.id).one()
-        self.assertEqual(seat.state, "going")
+    def test_shake_squads_returns_to_the_open_board(self):
+        self.card(self.me)
+        gone = self.client.get("/community/shake/squads")
+        self.assertEqual(gone.status_code, 302)
+        self.assertTrue(gone.location.endswith("/community"))
+        page = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertNotIn("摇小队", page)
+        self.assertEqual(self.client.post("/community/shake/apply").status_code, 404)
 
     def test_invite_then_accept(self):
         self.card(self.me)

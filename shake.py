@@ -194,32 +194,6 @@ def _audience_ok(plan, user):
     return plan.audience not in ("male", "female") or plan.audience == user.gender
 
 
-def _ranked_squads(user):
-    mine = set(_topics(_card(user.id)))
-    joined = {plan_id for plan_id, in db.session.query(Member.plan_id).filter_by(user_id=user.id)}
-    plans = Entry.query.filter(
-        Entry.parent_id.is_(None), Entry.status == "published", Entry.cancelled.is_(False),
-        Entry.category.in_(PLAN_CATEGORIES), Entry.author_id != user.id, active_clause()).all()
-    rows = []
-    for plan in plans:
-        if plan.id in joined or not _audience_ok(plan, user) or not plan_active(plan) or not _open_seat(plan):
-            continue
-        reasons, score = [], 0
-        if plan.school == user.school:
-            score += 3
-            reasons.append("同校的局")
-        topic = PLAN_TOPIC.get(plan.category, "")
-        if topic and topic in mine:
-            score += 2
-            reasons.append("和你都想" + topic)
-        if plan.capacity:
-            seated = 1 + Member.query.filter_by(plan_id=plan.id, state="going").count()
-            reasons.append(f"还差 {plan.capacity - seated} 人")
-        rows.append((score, plan.id, plan, reasons))
-    rows.sort(key=lambda row: (-row[0], row[1]))
-    return rows
-
-
 def _seen_ids(user_id, kind):
     return {row.target_id for row in ShakeSeen.query.filter_by(user_id=user_id, kind=kind)}
 
@@ -244,7 +218,9 @@ def _load_pages(user, kind, want_new):
         return pages
     used = {item for page in pages for item in page["ids"]}
     seen = _seen_ids(user.id, kind)
-    ranked = _ranked_people(user) if kind == "person" else _ranked_squads(user)
+    if kind != "person":
+        return pages
+    ranked = _ranked_people(user)
     fresh = [item for item in ranked if item[1] not in used]
     fresh.sort(key=lambda item: (item[1] in seen, -item[0], item[1]))
     pick = fresh[:BATCH]
@@ -263,8 +239,8 @@ def _load_pages(user, kind, want_new):
 
 def _person_cards(user, page):
     again = set(page.get("again") or [])
-    nods = {row.to_id: row for row in ShakeNod.query.filter_by(from_id=user.id)}
     incoming = {row.from_id: row for row in ShakeNod.query.filter_by(to_id=user.id)}
+    invited = {row.to_id for row in ShakeAsk.query.filter_by(from_id=user.id, kind="invite", status="pending")}
     plans = _my_plans(user)
     cards = []
     for target_id in page["ids"]:
@@ -283,7 +259,7 @@ def _person_cards(user, page):
             email=other.email if opened else "", opened=bool(opened),
             pending=bool(mine and mine.status == "pending" and not opened),
             declined=bool((mine and mine.status == "declined") or (theirs and theirs.status == "declined")),
-            plans=plans, nodded=nods.get(target_id)))
+            plans=plans, invited=target_id in invited))
     return cards
 
 
@@ -294,45 +270,16 @@ def _my_plans(user):
     return [plan for plan in plans if plan_active(plan) and _open_seat(plan)]
 
 
-def _squad_cards(user, page):
-    again = set(page.get("again") or [])
-    asked = {(row.plan_id, row.kind): row for row in ShakeAsk.query.filter_by(from_id=user.id)}
-    cards = []
-    mine = set(_topics(_card(user.id)))
-    for target_id in page["ids"]:
-        plan = db.session.get(Entry, target_id)
-        if not plan or plan.status != "published" or plan.cancelled or not plan_active(plan):
-            continue
-        reasons, score = [], 0
-        if plan.school == user.school:
-            reasons.append("同校的局")
-        topic = PLAN_TOPIC.get(plan.category, "")
-        if topic and topic in mine:
-            reasons.append("和你都想" + topic)
-        seated = 1 + Member.query.filter_by(plan_id=plan.id, state="going").count()
-        if plan.capacity:
-            reasons.append(f"还差 {max(plan.capacity - seated, 0)} 人")
-        ask = asked.get((plan.id, "apply"))
-        cards.append(dict(
-            id=plan.id, title=plan.title, category=plan.category, place=plan.place,
-            when=plan_when(plan), school=plan.school, reasons=reasons,
-            host=public_name(plan.author), again=target_id in again,
-            asked=bool(ask and ask.status == "pending"),
-            declined=bool(ask and ask.status == "declined"),
-            full=not _open_seat(plan), score=score))
-    return cards
-
-
-def _render_board(user, kind, seen_only=False):
+def _render_board(user, seen_only=False):
+    kind = "person"
     gate = _need_card(user, kind)
     if gate:
         return gate
-    g.shake = "people" if kind == "person" else "squads"
+    g.shake = "people"
     if seen_only:
         rows = ShakeSeen.query.filter_by(user_id=user.id, kind=kind).order_by(ShakeSeen.seen_at.desc()).all()
         page = {"ids": [row.target_id for row in rows], "again": [row.target_id for row in rows]}
-        items = _person_cards(user, page) if kind == "person" else _squad_cards(user, page)
-        return render_template("shake_board.html", kind=kind, seen_only=True, items=items,
+        return render_template("shake_board.html", seen_only=True, items=_person_cards(user, page),
                                page_no=0, pages=1, can_draw=False, seen_count=len(rows))
     pages = _load_pages(user, kind, want_new=False)
     try:
@@ -340,45 +287,36 @@ def _render_board(user, kind, seen_only=False):
     except ValueError:
         page_no = 0
     page_no = min(max(page_no, 0), max(len(pages) - 1, 0))
-    items = _person_cards(user, pages[page_no]) if pages and kind == "person" else (
-        _squad_cards(user, pages[page_no]) if pages else [])
+    items = _person_cards(user, pages[page_no]) if pages else []
     used = {item for page in pages for item in page["ids"]}
-    ranked = _ranked_people(user) if kind == "person" else _ranked_squads(user)
-    remaining = any(row[1] not in used for row in ranked)
+    remaining = any(row[1] not in used for row in _ranked_people(user))
     return render_template(
-        "shake_board.html", kind=kind, seen_only=False, items=items, page_no=page_no,
+        "shake_board.html", seen_only=False, items=items, page_no=page_no,
         pages=max(len(pages), 1), can_draw=remaining and len(pages) < MAX_PAGES,
         capped=bool(remaining and len(pages) >= MAX_PAGES),
         seen_count=ShakeSeen.query.filter_by(user_id=user.id, kind=kind).count())
 
 
 def people():
-    return _render_board(g.community_user, "person")
+    return _render_board(g.community_user)
 
 
 def seen_people():
-    return _render_board(g.community_user, "person", seen_only=True)
+    return _render_board(g.community_user, seen_only=True)
 
 
-def squads():
-    return _render_board(g.community_user, "squad")
-
-
-def seen_squads():
-    return _render_board(g.community_user, "squad", seen_only=True)
+def squads_retired():
+    return redirect(url_for("community.feed"))
 
 
 def prefs():
     user = g.community_user
-    kind = request.args.get("next") or request.form.get("next") or "person"
-    if kind not in ("person", "squad"):
-        kind = "person"
-    g.shake = "squads" if kind == "squad" else "people"
+    g.shake = "people"
     if request.method == "GET":
         card = _card(user.id)
         topics, note = (_topics(card), card.note) if card else seed_for(user)
         return render_template("shake_prefs.html", seed_topics=topics, seed_note=note,
-                               topics=TOPICS, next_kind=kind, saved=bool(card), looking=card.looking if card else True)
+                               topics=TOPICS, next_kind="person", saved=bool(card), looking=card.looking if card else True)
     guard_muted()
     if user.gender not in ("male", "female"):
         chosen = request.form.get("gender", "")
@@ -395,7 +333,7 @@ def prefs():
     db.session.add(card)
     db.session.commit()
     flash("摇人卡片已保存。")
-    return redirect(url_for("community.squads" if kind == "squad" else "community.people"))
+    return redirect(url_for("community.people"))
 
 
 def draw():
@@ -403,16 +341,15 @@ def draw():
     if not _card(user.id):
         return redirect(url_for("community.prefs"))
     guard_muted()
-    kind = request.form.get("kind", "")
-    if kind not in ("person", "squad"):
-        abort(400, "页面已过期，请刷新后重试。")
+    if request.form.get("kind") == "squad":
+        return redirect(url_for("community.feed"))
+    kind = "person"
     before = len(json.loads(db.session.get(ShakeDay, (user.id, kind, _day_key())).pages_json)) if db.session.get(
         ShakeDay, (user.id, kind, _day_key())) else 0
     pages = _load_pages(user, kind, want_new=True)
     if len(pages) == before:
         flash("今天的新推荐先到这里。看过的还在。")
-    return redirect(url_for("community.squads" if kind == "squad" else "community.people",
-                            page=max(len(pages) - 1, 0)))
+    return redirect(url_for("community.people", page=max(len(pages) - 1, 0)))
 
 
 def _spend_ask(user):
@@ -558,9 +495,9 @@ def answer_ask(ask_id):
     return redirect(url_for("community.detail", post_id=plan.id))
 
 
-def _send_ask(kind):
+def _send_ask():
     user = g.community_user
-    if not _card(user.id) and kind == "invite":
+    if not _card(user.id):
         return redirect(url_for("community.prefs"))
     guard_muted()
     try:
@@ -571,19 +508,15 @@ def _send_ask(kind):
     if not plan or not plan_active(plan) or plan.status != "published":
         abort(400, "这场局现在不在了。")
     message = _clean(request.form.get("message", ""), 200)
-    if kind == "invite":
-        try:
-            other_id = int(request.form.get("to_id", "0"))
-        except ValueError:
-            abort(400, "没有找到这位同学。")
-        other = db.session.get(User, other_id)
-        other_card = _card(other_id) if other else None
-        if plan.author_id != user.id or not other_card or not other_card.looking or other.gender != user.gender:
-            abort(400, "这位同学现在不在摇人里。")
-    else:
-        if plan.author_id == user.id or not _audience_ok(plan, user) or not _open_seat(plan):
-            abort(400, "这场局现在进不去。")
-        other_id = plan.author_id
+    try:
+        other_id = int(request.form.get("to_id", "0"))
+    except ValueError:
+        abort(400, "没有找到这位同学。")
+    other = db.session.get(User, other_id)
+    other_card = _card(other_id) if other else None
+    if plan.author_id != user.id or not other_card or not other_card.looking or other.gender != user.gender:
+        abort(400, "这位同学现在不在摇人里。")
+    kind = "invite"
     existing = ShakeAsk.query.filter_by(from_id=user.id, to_id=other_id, plan_id=plan.id, kind=kind).first()
     if existing and existing.status == "pending":
         flash("已经发过了，等对方回复。")
@@ -599,32 +532,27 @@ def _send_ask(kind):
     else:
         db.session.add(ShakeAsk(from_id=user.id, to_id=other_id, plan_id=plan.id, kind=kind, message=message))
     db.session.commit()
-    flash("邀请已发给对方。" if kind == "invite" else "已向发起人申请加入。")
+    flash("邀请已发给对方。")
     return redirect(request.referrer or url_for("community.inbox"))
 
 
 def invite():
-    return _send_ask("invite")
-
-
-def apply_plan():
-    return _send_ask("apply")
+    return _send_ask()
 
 
 from community import (PLAN_CATEGORIES, active_clause, guard_muted, macau_now,
-                       plan_active, plan_when, public_name)
+                       plan_active, public_name)
 
 
 def attach(bp):
     bp.get("/community/shake")(people)
     bp.get("/community/shake/seen")(seen_people)
-    bp.get("/community/shake/squads")(squads)
-    bp.get("/community/shake/squads/seen")(seen_squads)
+    bp.get("/community/shake/squads")(squads_retired)
+    bp.get("/community/shake/squads/seen")(squads_retired)
     bp.route("/community/shake/prefs", methods=["GET", "POST"])(prefs)
     bp.post("/community/shake/draw")(draw)
     bp.post("/community/shake/nod")(nod)
     bp.post("/community/shake/nods/<int:nod_id>")(answer_nod)
     bp.post("/community/shake/invite")(invite)
-    bp.post("/community/shake/apply")(apply_plan)
     bp.get("/community/shake/inbox")(inbox)
     bp.post("/community/shake/asks/<int:ask_id>")(answer_ask)
