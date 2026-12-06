@@ -104,11 +104,19 @@ class ShakeTests(unittest.TestCase):
             self.card(other)
         db.session.commit()
         ids = [row.user_id for row in ShakeCard.query.filter(ShakeCard.user_id != self.me.id)]
-        for other_id in ids[:8]:
+        for other_id in ids[:5]:
             response = self.post("/community/shake/nod", to_id=other_id)
             self.assertEqual(response.status_code, 302)
-        blocked = self.post("/community/shake/nod", to_id=ids[8])
+        blocked = self.post("/community/shake/nod", to_id=ids[5])
         self.assertEqual(blocked.status_code, 429)
+        page = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertIn("每天最多点头 5 次", page)
+        other = db.session.get(User, ids[5])
+        self.login(other)
+        self.post("/community/shake/nod", to_id=self.me.id)
+        self.login(self.me)
+        answered = self.post("/community/shake/nod", to_id=other.id)
+        self.assertEqual(answered.status_code, 302)
 
     def test_one_refresh_shows_three_then_stops(self):
         self.card(self.me)

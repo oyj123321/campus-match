@@ -12,6 +12,7 @@ from models import (db, User, CommunityEntry as Entry, CommunityMember as Member
 
 BATCH = 3
 MAX_PAGES = 2
+NOD_CAP = 5
 ASK_CAP = 8
 PLAN_TOPIC = {
     "study": "学习", "sport": "运动", "meal": "吃饭",
@@ -222,11 +223,26 @@ def _day_start_utc():
     return local - timedelta(hours=8)
 
 
+def _nods_today(user_id):
+    """Nods this person started today. Answering someone else's nod does not count."""
+    start = _day_start_utc()
+    rows = ShakeNod.query.filter(ShakeNod.from_id == user_id, ShakeNod.created_at >= start).all()
+    total = 0
+    for row in rows:
+        earlier = ShakeNod.query.filter(
+            ShakeNod.from_id == row.to_id,
+            ShakeNod.to_id == user_id,
+            ShakeNod.created_at < row.created_at,
+        ).first()
+        if earlier:
+            continue
+        total += 1
+    return total
+
+
 def _asks_today(user_id):
     start = _day_start_utc()
-    nods = ShakeNod.query.filter(ShakeNod.from_id == user_id, ShakeNod.created_at >= start).count()
-    asks = ShakeAsk.query.filter(ShakeAsk.from_id == user_id, ShakeAsk.created_at >= start).count()
-    return nods + asks
+    return ShakeAsk.query.filter(ShakeAsk.from_id == user_id, ShakeAsk.created_at >= start).count()
 
 
 def _need_card(user, kind):
@@ -369,7 +385,8 @@ def _render_board(user, seen_only=False):
         rows = ShakeSeen.query.filter_by(user_id=user.id, kind=kind).order_by(ShakeSeen.seen_at.desc()).all()
         page = {"ids": [row.target_id for row in rows], "again": [row.target_id for row in rows]}
         return render_template("shake_board.html", seen_only=True, items=_person_cards(user, page),
-                               page_no=0, pages=1, can_draw=False, seen_count=len(rows))
+                               page_no=0, pages=1, can_draw=False, seen_count=len(rows),
+                               nod_capped=_nods_today(user.id) >= NOD_CAP)
     pages = _load_pages(user, kind, want_new=False)
     try:
         page_no = int(request.args.get("page", max(len(pages) - 1, 0)))
@@ -383,7 +400,8 @@ def _render_board(user, seen_only=False):
         "shake_board.html", seen_only=False, items=items, page_no=page_no,
         pages=max(len(pages), 1), can_draw=remaining and len(pages) < _refresh_cap(user),
         capped=bool(remaining and len(pages) >= _refresh_cap(user)),
-        seen_count=ShakeSeen.query.filter_by(user_id=user.id, kind=kind).count())
+        seen_count=ShakeSeen.query.filter_by(user_id=user.id, kind=kind).count(),
+        nod_capped=_nods_today(user.id) >= NOD_CAP)
 
 
 def people():
@@ -530,9 +548,14 @@ def draw():
     return redirect(url_for("community.people", page=max(len(pages) - 1, 0)))
 
 
+def _spend_nod(user):
+    if _nods_today(user.id) >= NOD_CAP:
+        abort(429, f"今天已经点头 {NOD_CAP} 次了，明天再摇。")
+
+
 def _spend_ask(user):
     if _asks_today(user.id) >= ASK_CAP:
-        abort(429, f"今天的招呼已经用完 {ASK_CAP} 个，明天再摇。")
+        abort(429, f"今天的邀请已经用完 {ASK_CAP} 个，明天再摇。")
 
 
 def _open_nod(user, other, message):
@@ -546,7 +569,7 @@ def _open_nod(user, other, message):
         flash("你已经向这位同学点过头了。", "cm.shake.alreadyNod")
         return False
     if not completing:
-        _spend_ask(user)
+        _spend_nod(user)
     status = "accepted" if completing else "pending"
     if completing:
         theirs.status = "accepted"
