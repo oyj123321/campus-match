@@ -990,6 +990,26 @@ body.fest-christmas .community-tools .community-primary {
     border: 1.5px solid #fde047 !important;
     box-shadow: 0 6px 16px rgba(190, 18, 60, 0.32) !important;
 }
+body.fest-christmas .community-form button:hover,
+body.fest-christmas .community-tools button:hover,
+body.fest-christmas .community-filters button:hover,
+body.fest-christmas .community-card details button:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #7dd3fc 100%) !important;
+    transform: translateY(-1px);
+}
+body.fest-christmas .community-primary:hover,
+body.fest-christmas .community-form .community-primary:hover,
+body.fest-christmas .community-tools .community-primary:hover {
+    background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%) !important;
+    transform: translateY(-1px);
+}
+body.fest-christmas .community-form button:active,
+body.fest-christmas .community-tools button:active,
+body.fest-christmas .community-filters button:active,
+body.fest-christmas .community-card details button:active,
+body.fest-christmas .community-primary:active {
+    transform: translateY(1px) scale(.98);
+}
 body.fest-christmas .community-pagination {
     color: #ffffff !important;
 }

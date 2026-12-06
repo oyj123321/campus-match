@@ -5,6 +5,7 @@ All notable changes to CampusMatch.
 ## [Unreleased]
 
 ### 问题（上次）
+- 找搭子的按钮放上去、按下去都没有变化。
 - 「我的名片」里「保存名片」是圆角大按钮，「分享卡片」是小方按钮，并排时高矮不一样。
 - 摇人分享卡把自我介绍和备注整段铺上去。字一多，卡片就被撑高，和找搭子那张短句海报不是一个版式。
 - 摇人的名片只能自己看，发不出去。找搭子的局已经有分享卡。
@@ -33,6 +34,7 @@ All notable changes to CampusMatch.
 - 书院每年大约选一次舍友，硕士也可以，站内没有地方先对上作息再互相确认。
 
 ### 改动
+- **Improved**：找搭子的按钮悬停时颜色加深并略微抬起，按下时回落（`static/community.css`、`static/festival-christmas.css`）。
 - **Fixed**：「保存名片」和「分享卡片」改成同样高、同样圆角（`static/community.css`）。
 - **Fixed**：摇人分享卡只摘短句。自我介绍最多 28 个字，有句号就停在第一句；备注最多 16 个字。名片里保存的原文不动（`shake.py`、`static/community_share.js`）。
 - **Added**：摇人名片保存后可以分享卡片，版式和找搭子的局相同。卡上是昵称、自己是什么样的人、备注和学校。二维码打开 `/community/shake`。学号和学校邮箱不上卡。没登录时扫进来，登录后回到摇人（`shake.py`、`static/community_share.js`）。
