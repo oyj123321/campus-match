@@ -577,27 +577,47 @@ body.page-landing.fest-christmas .ed-dock #step2-card {
     filter: drop-shadow(0 6px 12px rgba(12, 42, 82, 0.35));
     animation: xmCheerBounce 4s ease-in-out infinite alternate;
 }
-.xm-board-mascot {
+.xm-board-track {
     position: absolute;
-    top: -38px;
-    right: 22px;
-    display: flex;
-    align-items: flex-end;
-    gap: 2px;
+    top: -46px;
+    left: 72px;
+    right: 78px;
+    height: 54px;
     z-index: 7;
     pointer-events: none;
 }
+.xm-board-pusher {
+    --span: 76px;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    width: var(--span);
+    animation: xmPushAcross 18s ease-in-out infinite;
+}
 .xm-board-penguin {
-    width: 58px;
-    height: 58px;
+    width: 54px;
+    height: 54px;
     filter: drop-shadow(0 8px 14px rgba(12, 42, 82, 0.32));
-    animation: xmCheerBounce 3.2s ease-in-out infinite alternate;
+    transform-origin: 50% 92%;
+    animation: xmWaddle 0.48s ease-in-out infinite;
+}
+.xm-board-snowball {
+    width: 30px;
+    height: 30px;
+    margin: 0 0 2px -8px;
+    filter: drop-shadow(0 6px 8px rgba(12, 42, 82, 0.28));
+    animation: xmRoll 0.85s linear infinite;
 }
 .xm-board-gift {
+    position: absolute;
+    top: -32px;
+    right: 18px;
     width: 42px;
     height: 42px;
-    margin-left: -8px;
-    margin-bottom: 2px;
+    z-index: 6;
+    pointer-events: none;
     filter: drop-shadow(0 6px 10px rgba(12, 42, 82, 0.28));
 }
 
@@ -1086,6 +1106,29 @@ body.fest-christmas .footer a {
     from { transform: translateY(0) rotate(-2deg); }
     to   { transform: translateY(-6px) rotate(3deg); }
 }
+@keyframes xmWaddle {
+    0%, 100% { transform: rotate(-7deg); }
+    50% { transform: rotate(7deg); }
+}
+@keyframes xmRoll {
+    to { transform: rotate(360deg); }
+}
+@keyframes xmPushAcross {
+    0% { left: 0; transform: scaleX(1); animation-timing-function: ease-in-out; }
+    46% { left: calc(100% - 76px); transform: scaleX(1); animation-timing-function: step-end; }
+    50% { left: calc(100% - 76px); transform: scaleX(-1); animation-timing-function: ease-in-out; }
+    96% { left: 0; transform: scaleX(-1); animation-timing-function: step-end; }
+    100% { left: 0; transform: scaleX(1); }
+}
+@media (max-width: 900px) {
+    @keyframes xmPushAcross {
+        0% { left: 0; transform: scaleX(1); animation-timing-function: ease-in-out; }
+        46% { left: calc(100% - 58px); transform: scaleX(1); animation-timing-function: step-end; }
+        50% { left: calc(100% - 58px); transform: scaleX(-1); animation-timing-function: ease-in-out; }
+        96% { left: 0; transform: scaleX(-1); animation-timing-function: step-end; }
+        100% { left: 0; transform: scaleX(1); }
+    }
+}
 @keyframes xmSnowFall {
     0%   { transform: translate3d(0, -12px, 0); }
     50%  { transform: translate3d(20px, 50vh, 0); }
@@ -1108,9 +1151,11 @@ body.fest-christmas .footer a {
     .xm-cast-left, .xm-cast-bear, .xm-cast-sled, .xm-cta-heart, .xm-f2 { display: none; }
     .xm-cast-penguin { width: 54px; height: 54px; }
     .xm-cast-cocoa { width: 38px; height: 38px; }
-    .xm-board-mascot { top: -28px; right: 12px; }
-    .xm-board-penguin { width: 44px; height: 44px; }
-    .xm-board-gift { width: 32px; height: 32px; }
+    .xm-board-track { left: 50px; right: 56px; top: -34px; height: 42px; }
+    .xm-board-pusher { --span: 58px; }
+    .xm-board-penguin { width: 42px; height: 42px; }
+    .xm-board-snowball { width: 22px; height: 22px; margin-bottom: 1px; }
+    .xm-board-gift { width: 32px; height: 32px; top: -22px; right: 10px; }
     .xm-board-flake { width: 36px; height: 36px; top: -16px; left: 12px; }
     .xm-hero-ribbon {
         font-size: 0.76rem;
@@ -1126,9 +1171,10 @@ body.fest-christmas .footer a {
 
 @media (prefers-reduced-motion: reduce) {
     .xm-aurora, .xm-bulbs-odd, .xm-bulbs-even, .xm-crest-bg, .xm-snow, .xm-flake3d,
-    .xm-cast-snowman, .xm-cast-penguin, .xm-board-penguin, .xm-board-flake,
+    .xm-cast-snowman, .xm-cast-penguin, .xm-board-pusher, .xm-board-penguin, .xm-board-snowball, .xm-board-flake,
     .xm-hero-ribbon::after, .xm-star, .xm-window {
         animation: none !important;
     }
+    .xm-board-pusher { left: calc(100% - var(--span)); transform: none; }
     .xm-snow, .xm-flake3d { display: none !important; }
 }
