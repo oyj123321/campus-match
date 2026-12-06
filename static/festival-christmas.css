@@ -983,6 +983,13 @@ body.fest-christmas .community-card details button {
     color: var(--xm-ink) !important;
     font-weight: 700;
 }
+body.fest-christmas .community-form .community-primary,
+body.fest-christmas .community-tools .community-primary {
+    background: linear-gradient(180deg, #fb7185 0%, #e11d48 52%, #be123c 100%) !important;
+    color: #fffef8 !important;
+    border: 1.5px solid #fde047 !important;
+    box-shadow: 0 6px 16px rgba(190, 18, 60, 0.32) !important;
+}
 body.fest-christmas .community-pagination {
     color: #ffffff !important;
 }
