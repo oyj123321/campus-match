@@ -281,7 +281,8 @@
         return stage;
     }
 
-    function showPreview(dataUrl, filename) {
+    function showPreview(dataUrl, filename, options) {
+        options = options || {};
         var old = document.getElementById('cm-share-preview');
         if (old) old.remove();
         var root = document.createElement('div');
@@ -289,8 +290,8 @@
         root.style.cssText = 'position:fixed;inset:0;z-index:80;background:' + THEME.veil + ';display:flex;align-items:center;justify-content:center;padding:20px;';
         var panel = document.createElement('div');
         panel.style.cssText = 'background:#16161a;color:' + THEME.ink + ';border-radius:16px;padding:18px;max-width:420px;width:100%;';
-        var heading = textEl('h3', 'margin:0 0 8px;font-size:18px;', t('cm.shareReady'));
-        var hint = textEl('p', 'margin:0 0 12px;color:' + THEME.hint + ';font-size:13px;line-height:1.6;', t('cm.shareHint'));
+        var heading = textEl('h3', 'margin:0 0 8px;font-size:18px;', options.heading || t('cm.shareReady'));
+        var hint = textEl('p', 'margin:0 0 12px;color:' + THEME.hint + ';font-size:13px;line-height:1.6;', options.hint || t('cm.shareHint'));
         var image = document.createElement('img');
         image.src = dataUrl;
         image.alt = t('cm.share');
@@ -307,9 +308,34 @@
         close.addEventListener('click', function () { root.remove(); });
         root.addEventListener('click', function (event) { if (event.target === root) root.remove(); });
         panel.append(heading, hint, image, save, close);
+        if (options.gift) {
+            var keep = document.createElement('a');
+            keep.href = '/#step1-card';
+            keep.textContent = t('xm.gift.btn');
+            keep.style.cssText = 'display:inline-block;margin:12px 0 0 8px;padding:9px 15px;background:#f3efe6;color:#1c1b19;border-radius:999px;text-decoration:none;font-weight:700;';
+            keep.addEventListener('click', function () { root.remove(); });
+            panel.append(keep);
+        }
         root.append(panel);
         document.body.append(root);
     }
+
+    window.cmOpenPoster = async function (data) {
+        if (typeof html2canvas !== 'function') return;
+        var snow = snowOn(data);
+        var ribbon = await loadRibbon();
+        var stage = buildCard(data, planUrl(data.path || '/community/shake'), snow, ribbon);
+        try {
+            var height = stage.offsetHeight || 640;
+            var scale = Math.max(3, Math.min(6, Math.floor(4096 / height)));
+            var canvas = await html2canvas(stage, { backgroundColor: '#050505', scale: scale, useCORS: true });
+            showPreview(canvas.toDataURL('image/png'), 'campusmatch-gift.png', data);
+        } catch (e) {
+            window.alert(t('cm.shareFail'));
+        } finally {
+            stage.remove();
+        }
+    };
 
     document.addEventListener('DOMContentLoaded', function () {
         var button = document.getElementById('cm-share');

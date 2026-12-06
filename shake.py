@@ -286,13 +286,18 @@ def _mark_seen(user_id, kind, ids):
             db.session.add(ShakeSeen(user_id=user_id, kind=kind, target_id=target_id, seen_at=now))
 
 
+def _refresh_cap(user):
+    extra = 1 if user and (getattr(user, "shake_gift_left", 0) or 0) > 0 else 0
+    return MAX_PAGES + extra
+
+
 def _load_pages(user, kind, want_new):
     day = _day_key()
     row = db.session.get(ShakeDay, (user.id, kind, day))
     pages = json.loads(row.pages_json) if row else []
     if not want_new and pages:
         return pages
-    if len(pages) >= MAX_PAGES:
+    if len(pages) >= _refresh_cap(user):
         return pages
     used = {item for page in pages for item in page["ids"]}
     seen = _seen_ids(user.id, kind)
@@ -306,6 +311,8 @@ def _load_pages(user, kind, want_new):
         return pages
     page = {"ids": [item[1] for item in pick], "again": [item[1] for item in pick if item[1] in seen]}
     pages.append(page)
+    if len(pages) > MAX_PAGES and (user.shake_gift_left or 0) > 0:
+        user.shake_gift_left -= 1
     if row:
         row.pages_json = json.dumps(pages)
     else:
@@ -374,8 +381,8 @@ def _render_board(user, seen_only=False):
     remaining = any(row[1] not in used for row in _ranked_people(user))
     return render_template(
         "shake_board.html", seen_only=False, items=items, page_no=page_no,
-        pages=max(len(pages), 1), can_draw=remaining and len(pages) < MAX_PAGES,
-        capped=bool(remaining and len(pages) >= MAX_PAGES),
+        pages=max(len(pages), 1), can_draw=remaining and len(pages) < _refresh_cap(user),
+        capped=bool(remaining and len(pages) >= _refresh_cap(user)),
         seen_count=ShakeSeen.query.filter_by(user_id=user.id, kind=kind).count())
 
 
@@ -421,6 +428,38 @@ def _share_card(user, about, note):
         "path": "/community/shake",
         "festival": festival_christmas_active(),
     }
+
+
+def open_festival_gift():
+    """Ice-festival gift box. Guests keep it in the session until they sign in."""
+    from flask import session
+
+    user = db.session.get(User, session.get("user_id")) if session.get("user_id") else None
+    if user and user.shake_gift_at:
+        session.pop("shake_gift_pending", None)
+        return {"ok": True, "already": True}
+    if user:
+        user.shake_gift_at = datetime.utcnow()
+        user.shake_gift_left = 1
+        db.session.commit()
+        return {"ok": True, "already": False}
+    session["shake_gift_pending"] = True
+    return {"ok": True, "already": False}
+
+
+def apply_pending_gift(user):
+    """Attach a gift opened before login. One per account."""
+    from flask import session
+
+    if not user or not session.get("shake_gift_pending"):
+        return False
+    session.pop("shake_gift_pending", None)
+    if not festival_christmas_active() or user.shake_gift_at:
+        return False
+    user.shake_gift_at = datetime.utcnow()
+    user.shake_gift_left = 1
+    db.session.commit()
+    return True
 
 
 def ensure_shake_columns():
@@ -482,8 +521,9 @@ def draw():
     kind = "person"
     before = len(json.loads(db.session.get(ShakeDay, (user.id, kind, _day_key())).pages_json)) if db.session.get(
         ShakeDay, (user.id, kind, _day_key())) else 0
+    cap = _refresh_cap(user)
     pages = _load_pages(user, kind, want_new=True)
-    if before >= MAX_PAGES:
+    if before >= cap:
         flash("今天的刷新用过了。看过的可以翻回去。", "cm.shake.refreshUsed")
     elif len(pages) == before:
         flash("今天没有更多新人了。看过的还在。", "cm.shake.noMore")

@@ -258,6 +258,9 @@ def get_current_user():
         from invite import ensure_invite_code
         if ensure_invite_code(user):
             db.session.commit()
+        if session.get("shake_gift_pending"):
+            from shake import apply_pending_gift
+            apply_pending_gift(user)
     return user
 
 
@@ -699,6 +702,14 @@ def support_page():
 @app.route("/favicon.ico")
 def favicon():
     return app.send_static_file("brand/favicon.ico")
+
+
+@app.route("/api/festival-gift", methods=["POST"])
+def festival_gift():
+    if not festival_christmas_active():
+        return jsonify(ok=False), 404
+    from shake import open_festival_gift
+    return jsonify(open_festival_gift())
 
 
 @app.route("/")
@@ -2240,6 +2251,16 @@ def ensure_schema():
         db.session.execute(text("ALTER TABLE users ADD COLUMN shake_launch_notice_at DATETIME"))
         db.session.commit()
         print("[CampusMatch] migrated: users.shake_launch_notice_at")
+
+    if "shake_gift_at" not in user_cols:
+        db.session.execute(text("ALTER TABLE users ADD COLUMN shake_gift_at DATETIME"))
+        db.session.commit()
+        print("[CampusMatch] migrated: users.shake_gift_at")
+
+    if "shake_gift_left" not in user_cols:
+        db.session.execute(text("ALTER TABLE users ADD COLUMN shake_gift_left INTEGER DEFAULT 0"))
+        db.session.commit()
+        print("[CampusMatch] migrated: users.shake_gift_left")
 
     if "profile_mode" not in user_cols:
         db.session.execute(text("ALTER TABLE users ADD COLUMN profile_mode VARCHAR(16) DEFAULT 'full'"))

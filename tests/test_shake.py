@@ -124,6 +124,40 @@ class ShakeTests(unittest.TestCase):
         self.assertEqual(len(pages[0]["ids"]), 3)
         self.assertEqual(len(pages[1]["ids"]), 3)
 
+    def test_festival_gift_allows_one_more_refresh(self):
+        self.card(self.me)
+        for index in range(9):
+            other = self.make(f"g{index}@school.test", f"礼物{index}", "female")
+            self.card(other)
+        self.me.shake_gift_left = 1
+        self.me.shake_gift_at = datetime.utcnow()
+        db.session.commit()
+        self.client.get("/community/shake")
+        self.post("/community/shake/draw", kind="person")
+        self.post("/community/shake/draw", kind="person")
+        row = ShakeDay.query.filter_by(user_id=self.me.id, kind="person").one()
+        pages = json.loads(row.pages_json)
+        self.assertEqual(len(pages), 3)
+        self.assertEqual(db.session.get(type(self.me), self.me.id).shake_gift_left, 0)
+        self.post("/community/shake/draw", kind="person")
+        again = json.loads(ShakeDay.query.filter_by(user_id=self.me.id, kind="person").one().pages_json)
+        self.assertEqual(len(again), 3)
+
+    def test_pending_gift_is_kept_once(self):
+        from unittest.mock import patch
+        from flask import session
+        from shake import apply_pending_gift
+
+        with self.app.test_request_context("/"):
+            session["shake_gift_pending"] = True
+            with patch("shake.festival_christmas_active", return_value=True):
+                self.assertTrue(apply_pending_gift(self.me))
+            self.assertEqual(self.me.shake_gift_left, 1)
+            session["shake_gift_pending"] = True
+            with patch("shake.festival_christmas_active", return_value=True):
+                self.assertFalse(apply_pending_gift(self.me))
+            self.assertEqual(self.me.shake_gift_left, 1)
+
     def test_shake_squads_returns_to_the_open_board(self):
         self.card(self.me)
         gone = self.client.get("/community/shake/squads")

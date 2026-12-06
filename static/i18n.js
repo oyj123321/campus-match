@@ -171,6 +171,13 @@
         'kicker': 'Campus Match · 澳门 & 大湾区',
         'hw.ribbon': '万圣限定夜场 · 10.22 – 11.01',
         'xm.ribbon': '欢乐冰雪节 · 11.25 – 01.01',
+        'xm.gift.aria': '打开冰雪节礼物',
+        'xm.gift.title': '一份惊喜',
+        'xm.gift.line': '送你一次摇人刷新',
+        'xm.gift.note': '今天可以再换一批同学',
+        'xm.gift.hint': '用学校邮箱登录后，这次找搭子的摇人刷新记在你的账号上。冰雪节里每人一次。',
+        'xm.gift.again': '这份礼物你已经收下了。去摇人可以再换一批。',
+        'xm.gift.btn': '去登录收下',
         'fest.badge': '双节团圆限定',
         'fest.kicker': '月圆星亮 · 在校园遇见对的人',
         'hero.t1': '在你的校园里，', 'hero.t2': '谈恋爱，找搭子，选舍友',
@@ -551,6 +558,13 @@
         'kicker': 'Campus Match · 澳門 & 大灣區',
         'hw.ribbon': '萬聖限定夜場 · 10.22 – 11.01',
         'xm.ribbon': '歡樂冰雪節 · 11.25 – 01.01',
+        'xm.gift.aria': '打開冰雪節禮物',
+        'xm.gift.title': '一份驚喜',
+        'xm.gift.line': '送你一次搖人刷新',
+        'xm.gift.note': '今天可以再換一批同學',
+        'xm.gift.hint': '用學校郵箱登入後，這次找搭子的搖人刷新記在你的帳號上。冰雪節裡每人一次。',
+        'xm.gift.again': '這份禮物你已經收下了。去搖人可以再換一批。',
+        'xm.gift.btn': '去登入收下',
         'fest.badge': '雙節團圓限定',
         'fest.kicker': '月圓星亮 · 在校園遇見對的人',
         'hero.t1': '在你的校園裡，', 'hero.t2': '談戀愛，找搭子，選室友',
@@ -928,6 +942,13 @@
         'kicker': 'Campus Match · Macau & Greater Bay Area',
         'hw.ribbon': 'Limited Edition · Oct 22 – Nov 1',
         'xm.ribbon': 'Snowdown Festival · Nov 25 – Jan 1',
+        'xm.gift.aria': 'Open the festival gift',
+        'xm.gift.title': 'A surprise',
+        'xm.gift.line': 'One extra Meet refresh',
+        'xm.gift.note': 'See another three classmates today',
+        'xm.gift.hint': 'Sign in with your school email and this Meet refresh stays on your account. Once each, during the festival.',
+        'xm.gift.again': 'You already opened this gift. Meet can show another three.',
+        'xm.gift.btn': 'Sign in to keep it',
         'fest.badge': 'Moon & National Day',
         'fest.kicker': 'Full moon, bright stars · meet someone who clicks',
         'hero.t1': 'On your campus,', 'hero.t2': 'date, find a buddy, choose a roommate',
@@ -1305,6 +1326,13 @@
         'kicker': 'Campus Match · Macau e Grande Baía',
         'hw.ribbon': 'Edição de Halloween · 22 Out – 1 Nov',
         'xm.ribbon': 'Festival da Neve · 25 Nov – 1 Jan',
+        'xm.gift.aria': 'Abrir o presente do festival',
+        'xm.gift.title': 'Uma surpresa',
+        'xm.gift.line': 'Uma atualização extra',
+        'xm.gift.note': 'Hoje podes ver mais três colegas',
+        'xm.gift.hint': 'Entra com o e-mail da escola e esta atualização do Conhecer fica na tua conta. Uma vez por pessoa, durante o festival.',
+        'xm.gift.again': 'Já abriste este presente. No Conhecer podes ver mais três.',
+        'xm.gift.btn': 'Entrar para guardar',
         'fest.badge': 'Lua e Dia Nacional',
         'fest.kicker': 'Lua cheia, estrelas · encontra quem combina',
         'hero.t1': 'No teu campus,', 'hero.t2': 'namorar, encontrar companhia, escolher quarto',
@@ -1604,6 +1632,8 @@
         }
         var phs = document.querySelectorAll('[data-i18n-ph]');
         for (var j = 0; j < phs.length; j++) phs[j].setAttribute('placeholder', window.t(phs[j].getAttribute('data-i18n-ph')));
+        var arias = document.querySelectorAll('[data-i18n-aria]');
+        for (var a = 0; a < arias.length; a++) arias[a].setAttribute('aria-label', window.t(arias[a].getAttribute('data-i18n-aria')));
         var seeds = document.querySelectorAll('[data-shake-text], textarea[data-shake-auto]');
         for (var s = 0; s < seeds.length; s++) {
             var pack = {};

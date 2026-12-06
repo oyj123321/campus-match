@@ -144,6 +144,9 @@ class User(db.Model):
     incomplete_nudge_at = db.Column(db.DateTime, nullable=True)
     # 「找搭子可以摇人」上线说明信发出的时间。只发一次。
     shake_launch_notice_at = db.Column(db.DateTime, nullable=True)
+    # 冰雪节礼盒：点开后记下时间，并送一次还没用的摇人刷新。
+    shake_gift_at = db.Column(db.DateTime, nullable=True)
+    shake_gift_left = db.Column(db.Integer, nullable=False, default=0)
     # full = 39 题问卷；privacy/express = 隐私模式（昵称/性别/取向 + 一段话，微信可选）
     profile_mode = db.Column(db.String(16), default="full")
 

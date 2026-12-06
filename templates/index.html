@@ -57,7 +57,9 @@
             </span>
         </div>
     </div>
-    <img class="xm-board-gift" src="/static/festival/christmas/3d-gift.png" alt="" aria-hidden="true">
+    <button type="button" class="xm-board-gift" id="xm-gift" data-i18n-aria="xm.gift.aria" aria-label="打开冰雪节礼物">
+        <img src="/static/festival/christmas/3d-gift.png" alt="">
+    </button>
     {% endif %}
     <div class="ed-stage" id="ed-stage" aria-hidden="true">
         <canvas id="ed-stage-canvas"></canvas>
@@ -239,6 +241,27 @@
        onclick="document.getElementById('email').focus(); return true;" data-i18n="cta.btn">用学校邮箱开始</a>
 </section>
 
+{% if festival_christmas %}
+<script src="/static/community_share.js?v=20"></script>
+<script>
+document.getElementById('xm-gift').addEventListener('click', async function () {
+    var response = await fetch('/api/festival-gift', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+    if (!response.ok || typeof window.cmOpenPoster !== 'function') return;
+    var payload = await response.json();
+    await window.cmOpenPoster({
+        mode: 'person',
+        title: t('xm.gift.line'),
+        about: t('xm.gift.title'),
+        note: t('xm.gift.note'),
+        path: '/community/shake',
+        festival: true,
+        gift: true,
+        heading: t('xm.gift.title'),
+        hint: t(payload.already ? 'xm.gift.again' : 'xm.gift.hint')
+    });
+});
+</script>
+{% endif %}
 <script src="/static/landing-stage.js?v=9"></script>
 <script>
 var currentEmail = '';
