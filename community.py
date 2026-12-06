@@ -77,6 +77,8 @@ def authorize():
         return
     if user is None:
         if request.method == "GET":
+            if request.endpoint == "community.people":
+                return redirect("/?next=/community/shake#step1-card")
             return redirect("/#step1-card")
         abort(401, "请先登录。")
     if not user.email_verified:

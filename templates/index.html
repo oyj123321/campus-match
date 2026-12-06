@@ -248,6 +248,12 @@ var currentEmail = '';
     } catch (e) {}
 })();
 
+function afterAuth() {
+    var next = '';
+    try { next = new URLSearchParams(location.search).get('next') || ''; } catch (e) {}
+    return next === '/community/shake' ? next : '/questionnaire';
+}
+
 async function register() {
     var email = document.getElementById('email').value.trim();
     if (!email) { alert(t('msg.enterEmail')); return; }
@@ -274,7 +280,7 @@ async function register() {
     }
 
     if (data.beta_skip_verify || data.direct_login || data.remembered) {
-        window.location.href = '/questionnaire';
+        window.location.href = afterAuth();
         return;
     }
 
@@ -312,7 +318,7 @@ async function verify() {
 
     if (data.ok) {
         msg.innerHTML = '<span class="t-ok" style="font-size:1.1em;">' + t('msg.verifyOk') + '</span>';
-        setTimeout(function() { window.location.href = '/questionnaire'; }, 600);
+        setTimeout(function() { window.location.href = afterAuth(); }, 600);
     } else {
         msg.innerHTML = '<span class="t-err">' + data.error + '</span>';
     }

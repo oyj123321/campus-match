@@ -28,7 +28,10 @@
             'cm.shareHint': '保存图片后发给你的朋友吧。卡片上没有学号和学校邮箱。',
             'cm.shareSave': '保存图片',
             'cm.shareFail': '卡片没生成，请再试一次',
-            'cm.shareFest': '欢乐冰雪节'
+            'cm.shareFest': '欢乐冰雪节',
+            'cm.shareShake': '扫码来摇人',
+            'cm.tab.shake': '摇人',
+            'cm.shake.note': '备注'
         }[key] || key);
     }
 
@@ -181,6 +184,17 @@
         return img;
     }
 
+    function schoolName(name) {
+        if (!name) return '';
+        return (typeof window.tSchool === 'function') ? window.tSchool(name) : name;
+    }
+
+    function degreeName(key) {
+        if (!key) return '';
+        var label = t('edu.' + key);
+        return label && label !== ('edu.' + key) ? label : '';
+    }
+
     function textEl(tag, css, value) {
         var node = document.createElement(tag);
         node.style.cssText = css;
@@ -215,7 +229,8 @@
         card.append(textEl('p', 'position:relative;z-index:2;margin:0 0 14px;font-size:11px;letter-spacing:.16em;color:' + (snow ? look.ink : THEME.sub) + ';', kicker));
 
         var title = textEl('h2', 'position:relative;z-index:2;margin:0;font-size:' + titleSize(data.title) + ';line-height:1.02;font-weight:800;letter-spacing:-0.03em;word-break:break-word;text-shadow:0 2px 18px #050505;', data.title);
-        var cat = textEl('p', 'position:relative;z-index:2;margin:6px 0 0;font-size:13px;letter-spacing:.08em;color:' + look.ink + ';', data.category || '');
+        var catLabel = data.mode === 'person' ? t('cm.tab.shake') : (data.category || '');
+        var cat = textEl('p', 'position:relative;z-index:2;margin:6px 0 0;font-size:13px;letter-spacing:.08em;color:' + look.ink + ';', catLabel);
         card.append(title, cat);
 
         var art = document.createElement('div');
@@ -227,17 +242,26 @@
         facts.style.cssText = 'position:relative;z-index:2;';
         var head = document.createElement('div');
         head.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;gap:16px;';
-        if (data.when) head.append(textEl('p', 'margin:0;flex:1;min-width:0;font-size:28px;line-height:1.15;font-weight:800;word-break:break-word;', data.when));
-        if (data.place) head.append(textEl('p', 'margin:0;max-width:46%;text-align:right;font-size:28px;line-height:1.15;font-weight:800;word-break:break-word;', data.place));
+        if (data.mode !== 'person') {
+            if (data.when) head.append(textEl('p', 'margin:0;flex:1;min-width:0;font-size:28px;line-height:1.15;font-weight:800;word-break:break-word;', data.when));
+            if (data.place) head.append(textEl('p', 'margin:0;max-width:46%;text-align:right;font-size:28px;line-height:1.15;font-weight:800;word-break:break-word;', data.place));
+        }
         var body = document.createElement('div');
         body.style.cssText = 'display:flex;justify-content:space-between;align-items:stretch;gap:16px;margin-top:16px;';
         var left = document.createElement('div');
-        left.style.cssText = 'min-width:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;';
-        var extra = [data.fee, (data.seats || '') + ' ' + t('cm.people'), data.who].filter(Boolean).join('  ·  ');
-        if (extra) left.append(textEl('p', 'margin:0;font-size:18px;line-height:1.35;color:' + THEME.sub + ';', extra));
-        var host = [data.host, data.school].filter(Boolean).join('  ·  ');
-        if (host) left.append(textEl('p', 'margin:0;font-size:18px;line-height:1.35;color:#f7f7f5;', host));
-        left.append(textEl('p', 'margin:0;font-size:15px;letter-spacing:.08em;color:' + THEME.sub + ';', t('cm.shareCta')));
+        left.style.cssText = 'min-width:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:92px;';
+        if (data.mode === 'person') {
+            if (data.about) left.append(textEl('p', 'margin:0;font-size:18px;line-height:1.45;font-weight:650;word-break:break-word;', data.about));
+            if (data.note) left.append(textEl('p', 'margin:0;font-size:15px;line-height:1.45;color:' + THEME.sub + ';word-break:break-word;', t('cm.shake.note') + '  ' + data.note));
+            var who = [schoolName(data.school), degreeName(data.degree)].filter(Boolean).join('  ·  ');
+            if (who) left.append(textEl('p', 'margin:0;font-size:16px;line-height:1.35;color:#f7f7f5;', who));
+        } else {
+            var extra = [data.fee, (data.seats || '') + ' ' + t('cm.people'), data.who].filter(Boolean).join('  ·  ');
+            if (extra) left.append(textEl('p', 'margin:0;font-size:18px;line-height:1.35;color:' + THEME.sub + ';', extra));
+            var host = [data.host, data.school].filter(Boolean).join('  ·  ');
+            if (host) left.append(textEl('p', 'margin:0;font-size:18px;line-height:1.35;color:#f7f7f5;', host));
+        }
+        left.append(textEl('p', 'margin:0;font-size:15px;letter-spacing:.08em;color:' + THEME.sub + ';', t(data.mode === 'person' ? 'cm.shareShake' : 'cm.shareCta')));
         var right = document.createElement('div');
         right.style.cssText = 'text-align:right;flex:none;';
         var qr = document.createElement('img');
@@ -255,7 +279,7 @@
         return stage;
     }
 
-    function showPreview(dataUrl) {
+    function showPreview(dataUrl, filename) {
         var old = document.getElementById('cm-share-preview');
         if (old) old.remove();
         var root = document.createElement('div');
@@ -271,7 +295,7 @@
         image.style.cssText = 'width:100%;height:auto;border-radius:8px;';
         var save = document.createElement('a');
         save.href = dataUrl;
-        save.download = 'campusmatch-plan.png';
+        save.download = filename || 'campusmatch-plan.png';
         save.textContent = t('cm.shareSave');
         save.style.cssText = 'display:inline-block;margin-top:12px;padding:9px 15px;background:' + THEME.saveBg + ';color:' + THEME.saveInk + ';border-radius:8px;text-decoration:none;';
         var close = document.createElement('button');
@@ -298,7 +322,7 @@
                 var height = stage.offsetHeight || 640;
                 var scale = Math.max(3, Math.min(6, Math.floor(4096 / height)));
                 var canvas = await html2canvas(stage, { backgroundColor: '#050505', scale: scale, useCORS: true });
-                showPreview(canvas.toDataURL('image/png'));
+                showPreview(canvas.toDataURL('image/png'), data.mode === 'person' ? 'campusmatch-shake.png' : 'campusmatch-plan.png');
             } catch (e) {
                 window.alert(t('cm.shareFail'));
             } finally {

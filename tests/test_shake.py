@@ -178,6 +178,36 @@ class ShakeTests(unittest.TestCase):
         page = self.client.get("/community/shake/prefs").get_data(as_text=True)
         self.assertNotIn("平时喜欢学习", page)
 
+    def test_saved_card_can_be_shared_without_contact(self):
+        self.me.name = "bc123456"
+        self.me.email = "bc123456@um.edu.mo"
+        self.me.education_level = "master"
+        self.card(self.me, topics=[], note="想找人一起自习")
+        card = db.session.get(ShakeCard, self.me.id)
+        card.about = "喜欢安静地看书"
+        card.topics_json = "[]"
+        db.session.commit()
+        page = self.client.get("/community/shake/prefs").get_data(as_text=True)
+        self.assertIn("cm-share", page)
+        payload = json.loads(page.split('id="cm-share-data">', 1)[1].split("</script>", 1)[0])
+        self.assertEqual(payload["path"], "/community/shake")
+        self.assertEqual(payload["mode"], "person")
+        self.assertEqual(payload["title"], "同学")
+        self.assertEqual(payload["about"], "喜欢安静地看书")
+        self.assertEqual(payload["note"], "想找人一起自习")
+        self.assertEqual(payload["degree"], "master")
+        self.assertNotIn("bc123456", page)
+        fresh = self.make("new@school.test", "新人", "female")
+        db.session.commit()
+        self.login(fresh)
+        bare = self.client.get("/community/shake/prefs").get_data(as_text=True)
+        self.assertNotIn("cm-share", bare)
+        with self.client.session_transaction() as session:
+            session.clear()
+        door = self.client.get("/community/shake")
+        self.assertEqual(door.status_code, 302)
+        self.assertIn("next=/community/shake", door.headers["Location"])
+
     def test_note_rejects_contact_and_purge_clears_rows(self):
         saved =         self.post("/community/shake/prefs", about="喜欢看书", note="加我 wechat abc", looking="1")
         self.assertEqual(saved.status_code, 400)

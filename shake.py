@@ -4,6 +4,7 @@ import re
 from datetime import datetime, timedelta
 
 from flask import abort, flash, g, redirect, render_template, request, url_for
+from config import festival_christmas_active
 from sqlalchemy.exc import IntegrityError
 
 from models import (db, User, CommunityEntry as Entry, CommunityMember as Member,
@@ -390,6 +391,20 @@ def squads_retired():
     return redirect(url_for("community.feed"))
 
 
+def _share_card(user, about, note):
+    """Same poster as a squad, with this person's card. No email or student number."""
+    return {
+        "mode": "person",
+        "title": public_name(user),
+        "school": user.school or "",
+        "degree": user.education_level or "",
+        "about": (about or "").strip(),
+        "note": (note or "").strip(),
+        "path": "/community/shake",
+        "festival": festival_christmas_active(),
+    }
+
+
 def ensure_shake_columns():
     from sqlalchemy import inspect, text
     try:
@@ -417,7 +432,8 @@ def prefs():
         return render_template("shake_prefs.html", seed_about=about, seed_note=note,
                                seeds=pack, auto=bool(suggested and about == suggested),
                                suggested=suggested if suggested and suggested != about else "",
-                               next_kind="person", saved=bool(card), looking=card.looking if card else True)
+                               next_kind="person", saved=bool(card), looking=card.looking if card else True,
+                               share=_share_card(user, about, note) if card else None)
     guard_muted()
     if user.gender not in ("male", "female"):
         chosen = request.form.get("gender", "")
