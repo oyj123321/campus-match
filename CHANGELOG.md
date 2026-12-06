@@ -5,6 +5,7 @@ All notable changes to CampusMatch.
 ## [Unreleased]
 
 ### 问题（上次）
+- 全站公告还停在「找搭子发布后可以生成分享卡片」，没有写摇人，也没有写名片也能分享。
 - 主按钮、问卷里的圆点、多选项和找搭子页签，悬停时被写成不动。早先放上去会抬起，按下去会回落。
 - 找搭子的按钮放上去、按下去都没有变化。
 - 「我的名片」里「保存名片」是圆角大按钮，「分享卡片」是小方按钮，并排时高矮不一样。
@@ -35,6 +36,7 @@ All notable changes to CampusMatch.
 - 书院每年大约选一次舍友，硕士也可以，站内没有地方先对上作息再互相确认。
 
 ### 改动
+- **Changed**：默认全站公告改为「欢乐冰雪节开启啦。找搭子可以摇人了。名片和一场局都能生成分享卡片，二维码分别打开摇人和这一局。」简中、繁中、英文、葡文一起改（`config.py`、`static/i18n.js`）。`.env` 里若已设置 `SITE_ANNOUNCEMENT`，仍以环境变量为准。
 - **Improved**：主按钮、首页按钮、问卷圆点和多选项、找搭子页签，放上去会抬起，按下去会回落（`static/style.css`、`static/landing-editorial.css`、`static/community.css`、`static/festival-christmas.css`）。
 - **Improved**：找搭子的按钮悬停时颜色加深并略微抬起，按下时回落（`static/community.css`、`static/festival-christmas.css`）。
 - **Fixed**：「保存名片」和「分享卡片」改成同样高、同样圆角（`static/community.css`）。
