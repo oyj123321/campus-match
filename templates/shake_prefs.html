@@ -30,12 +30,14 @@
             <textarea name="note" maxlength="300" rows="3" placeholder="想认识什么样的人，写在这里" data-i18n-ph="cm.shake.notePh">{{ seed_note }}</textarea>
         </label>
         <label class="community-checkbox"><input type="checkbox" name="looking" value="1" {% if looking|default(true) %}checked{% endif %}><span data-i18n="cm.shake.looking">在摇人里展示我</span></label>
-        <button type="submit" class="community-primary" data-i18n="cm.shake.save">保存名片</button>
+        <div class="community-tools">
+            <button type="submit" class="community-primary" data-i18n="cm.shake.save">保存名片</button>
+            {% if share %}<button type="button" id="cm-share" data-i18n="cm.share">分享卡片</button>{% endif %}
+        </div>
     </form>
     {% if share %}
-    <p style="margin-top:16px"><button type="button" id="cm-share" data-i18n="cm.share">分享卡片</button></p>
     <script type="application/json" id="cm-share-data">{{ share|tojson }}</script>
-    <script src="/static/community_share.js?v=18" defer></script>
+    <script src="/static/community_share.js?v=19" defer></script>
     {% endif %}
 </div>
 {% endblock %}

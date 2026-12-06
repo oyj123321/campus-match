@@ -391,15 +391,33 @@ def squads_retired():
     return redirect(url_for("community.feed"))
 
 
+def _excerpt(text, limit):
+    """One short line for the share poster. The saved card keeps the full text."""
+    raw = re.sub(r"\s+", " ", (text or "")).strip()
+    if not raw:
+        return ""
+    sentence = re.split(r"[。！？!?\n]", raw, maxsplit=1)[0].strip(" ，,、")
+    if sentence:
+        raw = sentence
+    if len(raw) <= limit:
+        return raw
+    chunk = raw[:limit]
+    for mark in ("，", "、", ",", "；", ";", " "):
+        at = chunk.rfind(mark)
+        if at >= 6:
+            return chunk[:at].rstrip(" ，,、")
+    return chunk[:limit - 1] + "…"
+
+
 def _share_card(user, about, note):
-    """Same poster as a squad, with this person's card. No email or student number."""
+    """Same poster as a squad. About and note are shortened so a long card cannot stretch it."""
     return {
         "mode": "person",
         "title": public_name(user),
         "school": user.school or "",
         "degree": user.education_level or "",
-        "about": (about or "").strip(),
-        "note": (note or "").strip(),
+        "about": _excerpt(about, 28),
+        "note": _excerpt(note, 16),
         "path": "/community/shake",
         "festival": festival_christmas_active(),
     }

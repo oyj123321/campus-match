@@ -242,17 +242,19 @@
         facts.style.cssText = 'position:relative;z-index:2;';
         var head = document.createElement('div');
         head.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;gap:16px;';
-        if (data.mode !== 'person') {
+        if (data.mode === 'person') {
+            var line = data.about || data.note || '';
+            if (line) head.append(textEl('p', 'margin:0;font-size:22px;line-height:1.25;font-weight:800;word-break:break-word;', line));
+        } else {
             if (data.when) head.append(textEl('p', 'margin:0;flex:1;min-width:0;font-size:28px;line-height:1.15;font-weight:800;word-break:break-word;', data.when));
             if (data.place) head.append(textEl('p', 'margin:0;max-width:46%;text-align:right;font-size:28px;line-height:1.15;font-weight:800;word-break:break-word;', data.place));
         }
         var body = document.createElement('div');
         body.style.cssText = 'display:flex;justify-content:space-between;align-items:stretch;gap:16px;margin-top:16px;';
         var left = document.createElement('div');
-        left.style.cssText = 'min-width:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:92px;';
+        left.style.cssText = 'min-width:0;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:92px;';
         if (data.mode === 'person') {
-            if (data.about) left.append(textEl('p', 'margin:0;font-size:18px;line-height:1.45;font-weight:650;word-break:break-word;', data.about));
-            if (data.note) left.append(textEl('p', 'margin:0;font-size:15px;line-height:1.45;color:' + THEME.sub + ';word-break:break-word;', t('cm.shake.note') + '  ' + data.note));
+            if (data.about && data.note) left.append(textEl('p', 'margin:0;font-size:15px;line-height:1.35;color:' + THEME.sub + ';word-break:break-word;', data.note));
             var who = [schoolName(data.school), degreeName(data.degree)].filter(Boolean).join('  ·  ');
             if (who) left.append(textEl('p', 'margin:0;font-size:16px;line-height:1.35;color:#f7f7f5;', who));
         } else {

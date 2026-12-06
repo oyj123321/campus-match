@@ -195,6 +195,13 @@ class ShakeTests(unittest.TestCase):
         self.assertEqual(payload["title"], "同学")
         self.assertEqual(payload["about"], "喜欢安静地看书")
         self.assertEqual(payload["note"], "想找人一起自习")
+        card.about = "第一句很短。后面还有很多字，一直写到卡片放不下为止，再写一点。"
+        card.note = "想认识作息接近、也愿意周末出门走走的同学"
+        db.session.commit()
+        long_page = self.client.get("/community/shake/prefs").get_data(as_text=True)
+        long_payload = json.loads(long_page.split('id="cm-share-data">', 1)[1].split("</script>", 1)[0])
+        self.assertEqual(long_payload["about"], "第一句很短")
+        self.assertLessEqual(len(long_payload["note"]), 16)
         self.assertEqual(payload["degree"], "master")
         self.assertNotIn("bc123456", page)
         fresh = self.make("new@school.test", "新人", "female")
