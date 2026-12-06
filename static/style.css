@@ -432,8 +432,8 @@ input[type="text"]:focus, input[type="email"]:focus {
     color: var(--text); position: relative;
     transition: transform 0.15s, box-shadow 0.2s, background 0.2s, opacity 0.2s;
 }
-.btn:hover { transform: none; }
-.btn:active { transform: scale(0.97); }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px) scale(0.97); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
 
 .btn-primary {
@@ -607,7 +607,10 @@ input[type="radio"] {
     line-height: 1.3;
     white-space: nowrap;
     color: #1c1b19;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
+.choice-chip:hover { transform: translateY(-1px); border-color: rgba(28, 27, 25, 0.35); }
+.choice-chip:active { transform: translateY(1px) scale(0.98); }
 button.choice-chip {
     font: inherit;
 }
@@ -693,7 +696,8 @@ button.choice-chip {
     overflow: hidden;
     touch-action: manipulation;
 }
-.likert-btn:hover { border-color: var(--accent); color: var(--accent-deep); transform: none; box-shadow: none; }
+.likert-btn:hover { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+.likert-btn:active { transform: translateY(1px) scale(0.98); }
 .likert-btn:focus, .likert-btn:focus-visible, .likert-btn:active {
     outline: none;
     -webkit-tap-highlight-color: transparent;
@@ -724,7 +728,8 @@ button.choice-chip {
     border-radius: 99px; font-size: 0.88em; cursor: pointer; user-select: none;
     transition: all 0.15s; line-height: 1.4; color: var(--text);
 }
-.multi-tag:hover { border-color: var(--accent); transform: none; box-shadow: none; }
+.multi-tag:hover { border-color: var(--accent); transform: translateY(-1px); }
+.multi-tag:active { transform: translateY(1px) scale(0.98); }
 .multi-tag.on {
     background: #1c1b19; border-color: #1c1b19; color: #f3efe6; font-weight: 600;
     box-shadow: none;

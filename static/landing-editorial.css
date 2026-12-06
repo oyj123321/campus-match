@@ -290,7 +290,8 @@
 .page-landing .ed-panel a,
 .page-landing .ed-notes a { color: #141413; text-underline-offset: 2px; }
 
-.page-landing .btn:hover { transform: none; }
+.page-landing .btn:hover { transform: translateY(-1px); }
+.page-landing .btn:active { transform: translateY(1px) scale(0.97); }
 .page-landing .btn-primary {
     background: #1c1b19;
     color: #f3efe6;

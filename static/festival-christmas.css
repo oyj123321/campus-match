@@ -863,6 +863,26 @@ body.fest-christmas .likert-btn {
     border: 1.5px solid #bae6fd !important;
     color: var(--xm-ink) !important;
 }
+body.fest-christmas .choice-chip:hover,
+body.fest-christmas .multi-tag:hover,
+body.fest-christmas .likert-btn:hover,
+body.fest-christmas .imp-btn:hover {
+    transform: translateY(-1px);
+    border-color: #0284c7 !important;
+}
+body.fest-christmas .choice-chip:active,
+body.fest-christmas .multi-tag:active,
+body.fest-christmas .likert-btn:active,
+body.fest-christmas .imp-btn:active,
+body.fest-christmas .community-tabs a:active {
+    transform: translateY(1px) scale(0.98);
+}
+body.fest-christmas .community-tabs a {
+    transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+body.fest-christmas .community-tabs a:hover {
+    transform: translateY(-1px);
+}
 body.fest-christmas .choice-chip.is-on,
 body.fest-christmas .choice-chip:has(input:checked),
 body.fest-christmas .multi-tag.on,

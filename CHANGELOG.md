@@ -5,6 +5,7 @@ All notable changes to CampusMatch.
 ## [Unreleased]
 
 ### 问题（上次）
+- 主按钮、问卷里的圆点、多选项和找搭子页签，悬停时被写成不动。早先放上去会抬起，按下去会回落。
 - 找搭子的按钮放上去、按下去都没有变化。
 - 「我的名片」里「保存名片」是圆角大按钮，「分享卡片」是小方按钮，并排时高矮不一样。
 - 摇人分享卡把自我介绍和备注整段铺上去。字一多，卡片就被撑高，和找搭子那张短句海报不是一个版式。
@@ -34,6 +35,7 @@ All notable changes to CampusMatch.
 - 书院每年大约选一次舍友，硕士也可以，站内没有地方先对上作息再互相确认。
 
 ### 改动
+- **Improved**：主按钮、首页按钮、问卷圆点和多选项、找搭子页签，放上去会抬起，按下去会回落（`static/style.css`、`static/landing-editorial.css`、`static/community.css`、`static/festival-christmas.css`）。
 - **Improved**：找搭子的按钮悬停时颜色加深并略微抬起，按下时回落（`static/community.css`、`static/festival-christmas.css`）。
 - **Fixed**：「保存名片」和「分享卡片」改成同样高、同样圆角（`static/community.css`）。
 - **Fixed**：摇人分享卡只摘短句。自我介绍最多 28 个字，有句号就停在第一句；备注最多 16 个字。名片里保存的原文不动（`shake.py`、`static/community_share.js`）。
