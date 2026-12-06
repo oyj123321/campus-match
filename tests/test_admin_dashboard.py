@@ -6,7 +6,7 @@ from unittest.mock import patch
 from flask import Flask
 
 import admin_dashboard
-from models import AccountDeletion, TrafficDay, User, db
+from models import AccountDeletion, ShakeCard, TrafficDay, User, db
 from datetime import datetime, timedelta
 
 
@@ -104,6 +104,13 @@ class AdminDashboardTests(unittest.TestCase):
                 degree="master", sleep="23:30", tidy="mid", social="quiet", smoke="no", guests="rare",
             ))
             db.session.add(RoommateWish(season=season, from_id=joiner.id, to_id=host.id))
+            db.session.add(ShakeCard(
+                user_id=joiner.id, looking=True, about="周末通常在图书馆看书", note="想找人一起自习",
+            ))
+            hidden = User(school="澳门大学", email="hidden@um.edu.mo", email_verified=True, name="丙", gender="male")
+            db.session.add(hidden)
+            db.session.flush()
+            db.session.add(ShakeCard(user_id=hidden.id, looking=False, about="先不展示", note=""))
             db.session.commit()
         self.assertEqual(self.client.get("/admin/gather").status_code, 302)
         self._login()
@@ -120,8 +127,14 @@ class AdminDashboardTests(unittest.TestCase):
         blob = json.dumps(payload, ensure_ascii=False)
         self.assertNotIn("student@um.edu.mo", blob)
         self.assertNotIn("joiner@must.edu.mo", blob)
+        self.assertNotIn("hidden@um.edu.mo", blob)
         self.assertNotIn("12345678", blob)
         metrics = payload["data"]["metrics"]
+        self.assertEqual(metrics["shake_cards"], 2)
+        self.assertEqual(metrics["shake_looking"], 1)
+        self.assertIn("摇人名片", html)
+        self.assertIn("周末通常在图书馆看书", blob)
+        self.assertIn("已收起", blob)
         self.assertEqual(metrics["buddy_open"], 1)
         self.assertEqual(metrics["buddy_people"], 2)
         self.assertEqual(metrics["roommate_people"], 1)

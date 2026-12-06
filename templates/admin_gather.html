@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex,nofollow">
     <title>找搭子 / 找舍友 · CampusMatch</title>
     <link rel="icon" href="/static/brand/logo.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="/static/admin_live.css?v=gather-1">
+    <link rel="stylesheet" href="/static/admin_live.css?v=gather-2">
 </head>
 <body class="live-deck">
     <header class="live-top">
@@ -28,6 +28,9 @@
                 <div><span>发起或加入过</span><strong id="m-people">{{ snapshot.metrics.buddy_people }}</strong></div>
                 <div><span>今日新局</span><strong id="m-today">{{ snapshot.metrics.buddy_today }}</strong></div>
                 <div><span>今日加入</span><strong id="m-joined">{{ snapshot.metrics.buddy_joined_today }}</strong></div>
+                <div><span>填了名片</span><strong id="m-cards">{{ snapshot.metrics.shake_cards }}</strong></div>
+                <div><span>正在展示</span><strong id="m-looking">{{ snapshot.metrics.shake_looking }}</strong></div>
+                <div><span>今日名片</span><strong id="m-card-today">{{ snapshot.metrics.shake_today }}</strong></div>
             </div>
         </section>
         <section class="live-hero">
@@ -50,6 +53,10 @@
             <section class="live-panel">
                 <h2>正在找人</h2>
                 <ol class="gather-list" id="gather-plans"></ol>
+            </section>
+            <section class="live-panel">
+                <h2>摇人名片</h2>
+                <ol class="gather-list" id="gather-namecards"></ol>
             </section>
             <section class="live-panel">
                 <h2>本学年舍友卡片</h2>
@@ -82,6 +89,9 @@
         document.getElementById('m-people').textContent = m.buddy_people;
         document.getElementById('m-today').textContent = m.buddy_today;
         document.getElementById('m-joined').textContent = m.buddy_joined_today;
+        document.getElementById('m-cards').textContent = m.shake_cards;
+        document.getElementById('m-looking').textContent = m.shake_looking;
+        document.getElementById('m-card-today').textContent = m.shake_today;
         document.getElementById('m-room').textContent = m.roommate_people;
         document.getElementById('m-off').textContent = m.roommate_offcampus;
         document.getElementById('m-wish').textContent = m.roommate_wished;
@@ -90,6 +100,7 @@
             return '<p class="live-alert ' + esc(a.level) + '">' + esc(a.text) + '</p>';
         }).join('');
         document.getElementById('gather-plans').innerHTML = rows(data.plans);
+        document.getElementById('gather-namecards').innerHTML = rows(data.name_cards);
         document.getElementById('gather-cards').innerHTML = rows(data.cards);
         const smax = Math.max.apply(null, (data.schools || []).map(function (s) { return s.people; }).concat([1]));
         document.getElementById('gather-schools').innerHTML = (data.schools || []).map(function (s) {

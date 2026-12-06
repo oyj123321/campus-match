@@ -627,6 +627,7 @@ def _gather_snapshot():
     from models import (
         CommunityEntry, CommunityMember, CommunityReport,
         RoommatePair, RoommateProfile, RoommateWish,
+        ShakeCard, ShakeNod, User,
     )
 
     now = datetime.utcnow()
@@ -684,6 +685,24 @@ def _gather_snapshot():
                 public_name(plan.author),
             ) if part),
         })
+    name_cards = []
+    shake_rows = ShakeCard.query.order_by(ShakeCard.updated_at.desc()).all()
+    gender_label = {"male": "男", "female": "女"}
+    for card in shake_rows[:16]:
+        user = card.user or db.session.get(User, card.user_id)
+        about = " ".join((card.about or "").split())
+        if len(about) > 24:
+            about = about[:23] + "…"
+        name_cards.append({
+            "title": public_name(user) if user else "账号已注销",
+            "meta": " · ".join(part for part in (
+                user.school if user else "",
+                gender_label.get(user.gender, "未填性别") if user else "",
+                "展示中" if card.looking else "已收起",
+                about or "还没写介绍",
+            ) if part),
+        })
+
     cards = []
     for profile in profiles[:16]:
         user = profile.user
@@ -723,6 +742,23 @@ def _gather_snapshot():
             "meta": f"{public_name(member.user)} · {(plan.title if plan else '一个局')}",
             "tone": "ok",
         }))
+    for card in shake_rows[:8]:
+        user = card.user or db.session.get(User, card.user_id)
+        feed.append((card.updated_at or datetime.min, {
+            "time": _short_stamp(card.updated_at),
+            "title": "保存了名片",
+            "meta": f"{public_name(user) if user else '账号已注销'} · {'展示中' if card.looking else '已收起'}",
+            "tone": "ok",
+        }))
+    for nod in ShakeNod.query.order_by(ShakeNod.created_at.desc()).limit(8):
+        sender = db.session.get(User, nod.from_id)
+        receiver = db.session.get(User, nod.to_id)
+        feed.append((nod.created_at or datetime.min, {
+            "time": _short_stamp(nod.created_at),
+            "title": "两边都点头了" if nod.status == "accepted" else "点了头",
+            "meta": f"{public_name(sender) if sender else '同学'} → {public_name(receiver) if receiver else '同学'}",
+            "tone": "ok",
+        }))
     for profile in profiles[:8]:
         user = profile.user
         feed.append((profile.updated_at or datetime.min, {
@@ -752,7 +788,7 @@ def _gather_snapshot():
     alerts = []
     if reports_open:
         alerts.append({"level": "warn", "text": f"找搭子还有 {reports_open} 条未处理举报。"})
-    if not open_plans and not profiles:
+    if not open_plans and not profiles and not shake_rows:
         alerts.append({"level": "info", "text": "找搭子和找舍友目前都还没有人。"})
     if not alerts:
         alerts.append({"level": "ok", "text": "数字每 8 秒更新。这里不显示邮箱。"})
@@ -769,6 +805,11 @@ def _gather_snapshot():
                 CommunityMember.created_at >= today_start,
             ).count(),
             "buddy_reports": reports_open,
+            "shake_cards": len(shake_rows),
+            "shake_looking": sum(1 for card in shake_rows if card.looking),
+            "shake_today": sum(
+                1 for card in shake_rows if card.updated_at and card.updated_at >= today_start),
+            "shake_nods_today": ShakeNod.query.filter(ShakeNod.created_at >= today_start).count(),
             "roommate_people": len(profiles),
             "roommate_offcampus": off_campus,
             "roommate_today": sum(
@@ -783,6 +824,7 @@ def _gather_snapshot():
             for school, count in school_counts.most_common()
         ],
         "plans": plans,
+        "name_cards": name_cards,
         "cards": cards,
         "feed": [row[1] for row in feed[:18]],
         "alerts": alerts,
