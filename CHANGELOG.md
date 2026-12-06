@@ -8,7 +8,7 @@ All notable changes to CampusMatch.
 - 首页框上的小企鹅一直站在右上角，礼物旁边，不会动。
 
 ### 改动
-- **Added**：冰雪节首页上，企鹅沿着这块框的上沿推雪球，从左到右，再转身推回来。雪球一边滚一边变大一点，回到左边再重新变小。雪球取自同一套开源 Fluent 雪人（`static/festival/christmas/3d-snowball.png`）。减少动态的浏览器里，企鹅停在礼物旁边。
+- **Added**：冰雪节首页上，企鹅沿着这块框的上沿推雪球，从左到右，再转身推回来。一来一回大约 32 秒。雪球一边滚一边变大一点，回到左边再重新变小。雪球取自同一套开源 Fluent 雪人（`static/festival/christmas/3d-snowball.png`）。减少动态的浏览器里，企鹅停在礼物旁边。
 
 ## [1.10.0] — 2026-12-06
 
