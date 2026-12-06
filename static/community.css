@@ -1,3 +1,9 @@
+.shake-about{margin:8px 0 0;font-size:1.05rem;line-height:1.55}
+.shake-note{margin:8px 0 0;color:#5c564c}
+.shake-note span{font-weight:700;margin-right:6px}
+.shake-why{margin:8px 0;font-weight:650}
+.shake-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.shake-row input{border:1px solid rgba(28,27,25,.14);border-radius:9px;background:#fffdf8;padding:8px 10px;font:inherit;min-width:0}
 .community-shell{max-width:1060px;margin:0 auto;color:#1c1b19}
 .community-shell a{color:inherit;text-decoration:none}
 .community-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 0}
@@ -6,7 +12,9 @@
 .community-eyebrow{font-size:11px;font-weight:700;letter-spacing:1.8px;color:#8a8376}
 .community-primary{display:inline-block;background:#1c1b19!important;color:#f3efe6!important;border:0!important;padding:12px 20px!important;border-radius:999px;font-weight:600;text-decoration:none;white-space:nowrap}
 .community-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 24px;padding:12px 0;border-bottom:1px solid rgba(28,27,25,.1)}
-.community-tabs a{padding:8px 14px;border-radius:24px;background:#f4eee3;color:#4a463f;text-decoration:none;font-size:14px}
+.community-tabs a{padding:8px 14px;border-radius:24px;background:#f4eee3;color:#4a463f;text-decoration:none;font-size:14px;transition:transform .15s ease,background .15s ease,color .15s ease}
+.community-tabs a:hover{transform:translateY(-1px)}
+.community-tabs a:active{transform:translateY(1px) scale(.98)}
 .community-tabs a[aria-current=page]{background:#1c1b19;color:#f3efe6}
 .community-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px}
 .community-card{background:#f4eee3;border:1px solid rgba(28,27,25,.1);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 8px 24px rgba(28,27,25,.05)}
@@ -44,9 +52,15 @@
 .community-form textarea{resize:vertical}
 .community-form input:focus,.community-form textarea:focus,.community-filters select:focus{outline:2px solid #141413;outline-offset:2px}
 .community-form .community-checkbox,.community-filters .community-checkbox{display:flex;align-items:center;gap:8px;font-weight:400;line-height:1.7;flex:0 0 auto;min-width:max-content}
+.community-form button,.community-tools button,.community-filters button,.community-card details button,.community-primary{transition:transform .15s ease,background .15s ease,box-shadow .15s ease,filter .15s ease}
 .community-form button,.community-tools button,.community-filters button,.community-card details button{border:1px solid rgba(28,27,25,.18);background:#f4eee3;color:#1c1b19;border-radius:8px;padding:9px 15px;font:inherit;cursor:pointer;width:auto}
+.community-form button:hover,.community-tools button:hover,.community-filters button:hover,.community-card details button:hover{background:#e7dfd0;transform:translateY(-1px)}
+.community-primary:hover{background:#000!important;transform:translateY(-1px)}
+.community-form button:active,.community-tools button:active,.community-filters button:active,.community-card details button:active,.community-primary:active{transform:scale(.97)}
 .community-form>.community-primary{justify-self:start}
 .community-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:start;margin-top:18px}
+.community-form .community-tools{align-items:center;margin-top:0}
+.community-form .community-tools button{box-sizing:border-box!important;height:48px!important;padding:0 22px!important;border-radius:999px!important;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .community-tools form{margin:0}
 .community-join{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .community-join label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}

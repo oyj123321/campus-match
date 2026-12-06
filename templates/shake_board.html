@@ -1,0 +1,68 @@
+{% extends "community_layout.html" %}
+{% block community_content %}
+<div class="community-grid"><section>
+    <p class="community-filter-note">
+        <span data-i18n="cm.shake.peopleLead">一次 3 位和你同性、愿意被认识的同学。看中了先点头，对方也点头才看见学校邮箱。每天最多点头 5 次。每天可以再换一批，换过的可以翻回去。</span>
+        {% if seen_only %}<a href="{{ url_for('community.people') }}" data-i18n="cm.shake.backRec">回到推荐</a>
+        {% else %}<a href="{{ url_for('community.seen_people') }}"><span data-i18n="cm.shake.seen">看过的</span>{% if seen_count %}（{{ seen_count }}）{% endif %}</a>{% endif %}
+        · <a href="{{ url_for('community.prefs') }}" data-i18n="cm.shake.edit">改我的名片</a>
+    </p>
+    {% for item in items %}
+    <article class="community-card">
+        <div class="community-meta"><span>{{ item.name }}</span><span data-school="{{ item.school }}">{{ item.school }}</span>{% if item.degree_key %}<span data-i18n="edu.{{ item.degree_key }}">{{ item.degree }}</span>{% endif %}{% if item.again %}<span data-i18n="cm.shake.again">之前看过</span>{% endif %}</div>
+        {% if item.about %}<p class="shake-about" {% if item.about_pack %}data-shake-text="{{ item.about_pack|tojson|forceescape }}"{% endif %}>{{ item.about }}</p>{% endif %}
+        {% if item.note %}<p class="shake-note"><span data-i18n="cm.shake.note">备注</span> {{ item.note }}</p>{% endif %}
+        <div class="shake-row">
+            {% if item.opened %}
+            <span class="community-tag">{{ item.email }}</span>
+            {% elif item.pending %}
+            <span data-i18n="cm.shake.waitNod">已点头，等对方</span>
+            {% elif item.declined %}
+            <span data-i18n="cm.shake.passed">这次先不交换</span>
+            {% elif nod_capped %}
+            <span data-i18n="cm.shake.nodUsed">今天的 5 次点头用完了</span>
+            {% else %}
+            <form method="post" action="{{ url_for('community.nod') }}" class="community-join">
+                <input type="hidden" name="csrf" value="{{ community_csrf }}">
+                <input type="hidden" name="to_id" value="{{ item.id }}">
+                <input name="message" maxlength="200" placeholder="一句来意，选填" data-i18n-ph="cm.shake.helloPh">
+                <button type="submit" class="community-primary" data-i18n="cm.shake.nod">点头</button>
+            </form>
+            {% endif %}
+            {% if item.invited %}
+            <span data-i18n="cm.shake.invitedWait">已邀请，等对方</span>
+            {% elif item.plans %}
+            <form method="post" action="{{ url_for('community.invite') }}" class="community-join">
+                <input type="hidden" name="csrf" value="{{ community_csrf }}">
+                <input type="hidden" name="to_id" value="{{ item.id }}">
+                <select name="plan_id">{% for plan in item.plans %}<option value="{{ plan.id }}">{{ plan.title }}</option>{% endfor %}</select>
+                <button type="submit" data-i18n="cm.shake.invite">邀请进我的小队</button>
+            </form>
+            {% endif %}
+        </div>
+    </article>
+    {% else %}
+    <div class="community-card community-empty">
+        <h2>{% if seen_only %}<span data-i18n="cm.shake.noSeen">还没有看过的</span>{% else %}<span data-i18n="cm.shake.empty">这一批暂时没有了</span>{% endif %}</h2>
+        <p data-i18n="cm.shake.emptyBody">愿意被认识的同学会出现在这里。也可以先发起一场小队。</p>
+        <a href="/community/new" data-i18n="cm.empty.ctaUser">发起一场局 →</a>
+    </div>
+    {% endfor %}
+    {% if not seen_only and pages %}
+    <nav class="community-pagination">
+        {% if page_no>0 %}<a href="{{ url_for('community.people', page=page_no-1) }}" data-i18n="cm.shake.prev">上一页</a>{% endif %}
+        <span>{{ page_no + 1 }} / {{ pages }}</span>
+        {% if page_no + 1 < pages %}<a href="{{ url_for('community.people', page=page_no+1) }}" data-i18n="cm.shake.next">下一页</a>{% endif %}
+        {% if can_draw and page_no + 1 == pages %}
+        <form method="post" action="{{ url_for('community.draw') }}"><input type="hidden" name="csrf" value="{{ community_csrf }}"><input type="hidden" name="kind" value="person"><button type="submit" class="community-primary" data-i18n="cm.shake.draw">换一批</button></form>
+        {% elif capped %}<span data-i18n="cm.shake.today">今天的刷新用过了</span>{% endif %}
+    </nav>
+    {% endif %}
+</section>
+<aside class="community-card community-guide">
+    <span class="community-eyebrow" data-i18n="cm.shake.asideEye">两条路</span>
+    <h2 data-i18n="cm.shake.asideTitle">有事就组队，没事就认识人</h2>
+    <p data-i18n="cm.shake.asideBody">发起小队是一场局，写清时间、地点和人数。摇人没有队长，先点头再看见学校邮箱。聊得来，可以由一方发起小队，再邀请另一方。</p>
+    <p><a href="/community/new" data-i18n="cm.shake.startSquad">发起小队 →</a></p>
+</aside></div>
+{% endblock %}

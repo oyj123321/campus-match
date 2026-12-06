@@ -305,6 +305,14 @@ def _hit_lines(answers, mbti_type):
     return out
 
 
+def match_mbti_badge(answers):
+    """配对成功后给对方看的四个字母。没填问卷就不编一个。"""
+    if not answers:
+        return None
+    report = build_mbti_report(answers)
+    return {"type": report["type"]}
+
+
 def build_mbti_report(answers):
     """生成可 JSON 序列化的报告 dict。"""
     scores = score_dimensions(answers)

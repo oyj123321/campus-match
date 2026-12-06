@@ -10,6 +10,8 @@ from email.utils import parseaddr
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
+from mbti_report import match_mbti_badge
+
 
 def _html_esc(s):
     return (
@@ -107,6 +109,68 @@ def send_weekly_rule_notice_email(to_email, mail_config):
         print(f"[DEV] 每周预约说明 → {to_email} {matches_url}")
         return True, "dev-printed"
     return _dispatch_email(to_email, subject, body, mail_config, text_body, kind='optional')
+
+
+def send_shake_launch_email(to_email, mail_config):
+    """告诉填完恋爱问卷的同学：摇人上线了。"""
+    site = (mail_config.get("public_url") or "https://campusmatch.com.cn").rstrip("/")
+    shake_url = site + "/community/shake"
+    subject = "找搭子功能上线啦"
+    text_body = f"""CampusMatch
+
+找搭子功能上线啦
+
+填过的恋爱匹配问卷的朋友们。现在可以用它认识同性朋友：打开摇人，名片上已经摘抄好草稿，看一眼保存就能被同性别的同学看见。两边都点头之后，会看见学校邮箱。并且可以生成属于自己的个人卡片用于分享，方便大家认识更多的朋友！
+
+{shake_url}"""
+    body = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"></head>
+<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;color:#18201c;line-height:1.7;">
+    <div style="font-family:Arial,sans-serif;font-size:26px;font-weight:800;color:#145f53;">CampusMatch</div>
+    <div style="width:42px;height:4px;background:#d8ec68;margin:16px 0 28px;"></div>
+    <p style="font-size:16px;margin:0 0 12px;">找搭子功能上线啦</p>
+    <p style="font-size:15px;margin:0 0 12px;">填过的恋爱匹配问卷的朋友们。现在可以用它认识同性朋友：打开摇人，名片上已经摘抄好草稿，看一眼保存就能被同性别的同学看见。两边都点头之后，会看见学校邮箱。并且可以生成属于自己的个人卡片用于分享，方便大家认识更多的朋友！</p>
+    <p style="margin:20px 0;"><a href="{_html_esc(shake_url)}" style="display:inline-block;background:#1c1b19;color:#f3efe6;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700;">打开摇人</a></p>
+</body>
+</html>"""
+    if not mail_config.get("enabled"):
+        print(f"[DEV] 摇人上线 → {to_email} {shake_url}")
+        return True, "dev-printed"
+    return _dispatch_email(to_email, subject, body, mail_config, text_body, kind='optional')
+
+
+def send_shake_launch_notices(mail_config, limit=500, dry_run=True):
+    """发给已验证、填完恋爱问卷、且没发过这封信的同学。默认不发。"""
+    from models import db, User
+
+    limit = max(1, int(limit))
+    result = {"dry_run": bool(dry_run), "candidates": 0, "sent": 0, "failed": 0, "emails": []}
+    verified = User.query.filter(User.email_verified.is_(True)).order_by(User.id.asc()).all()
+    targets = []
+    for user in verified:
+        if user.shake_launch_notice_at or user.is_express() or user.is_suspended():
+            continue
+        if not user.ready_to_match():
+            continue
+        targets.append(user)
+        if len(targets) >= limit:
+            break
+    result["candidates"] = len(targets)
+    result["emails"] = [user.email for user in targets]
+    if dry_run:
+        return result
+    for user in targets:
+        ok, info = send_shake_launch_email(user.email, mail_config)
+        if not ok:
+            print(f"[shake-launch] mail failed {user.id}: {info}")
+            result["failed"] += 1
+            continue
+        user.shake_launch_notice_at = datetime.utcnow()
+        result["sent"] += 1
+    if result["sent"]:
+        db.session.commit()
+    return result
 
 
 def send_dormant_reminder_email(to_email, mail_config):
@@ -218,15 +282,23 @@ def send_match_result_email(to_email, matches, mail_config, insight=None, reason
             if is_privacy else ""
         )
         display_name = _html_esc(m_user.name or "(匿名)")
+        mbti = match_mbti_badge(getattr(m_user, "answers", None) or {})
+        mbti_text = f"  {mbti['type']}" if mbti else ""
+        mbti_html = (
+            '<span style="display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid #cbd5e1;'
+            'border-radius:999px;background:#f8fafc;font-family:ui-monospace,Consolas,monospace;'
+            f'font-size:12px;font-weight:700;letter-spacing:0.16em;vertical-align:1px;">{_html_esc(mbti["type"])}</span>'
+            if mbti else ""
+        )
         text_rows.append(
-            f"#{i} {m_user.name or '(匿名)'}\n"
+            f"#{i} {m_user.name or '(匿名)'}{mbti_text}\n"
             f"学校邮箱：{m_user.email}\n"
             f"附加联系方式：{m_user.wechat_id or '未填写'}"
         )
         rows += f"""
             <tr>
                 <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;">#{i}</td>
-                <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;">{display_name}{badge}</td>
+                <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">{display_name}{badge}{mbti_html}</td>
                 <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;color:#2563eb;font-weight:600;">{_html_esc(m_user.email)}</td>
                 {extra_cell}
             </tr>"""

@@ -60,3 +60,5 @@ VIP:  余弦 Top-20 → LLM 陪审团精排 → 个性化说明书 + 破冰话�
 ## 明确后置
 
 支付接入、人脸认证、Gale-Shapley 重写、微信服务号。
+
+找搭子里已经可以发起小队，或摇人。见 [`docs/find-friends.md`](find-friends.md)。付费站内聊天仍先接在摇人点头的那一对上，还没做，见 [`docs/paid-in-app-chat.md`](paid-in-app-chat.md)。

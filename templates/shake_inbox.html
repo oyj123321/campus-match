@@ -1,0 +1,44 @@
+{% extends "community_layout.html" %}
+{% block community_content %}
+<div class="community-compose">
+    <h2 data-i18n="cm.shake.inbox">招呼</h2>
+    <p class="community-muted" data-i18n="cm.shake.inboxLead">点头和邀请进小队都在这里。学校邮箱只在两边都点头之后出现。</p>
+    {% if opened %}
+    <article class="community-card"><h2 data-i18n="cm.shake.opened">可以写信了</h2>
+        {% for item in opened %}<p><b>{{ item.name }}</b> · {{ item.email }}{% if item.message %}<br><span class="community-muted">{{ item.message }}</span>{% endif %}</p>{% endfor %}
+    </article>
+    {% endif %}
+    <article class="community-card"><h2 data-i18n="cm.shake.incoming">等你回复</h2>
+        {% for row in incoming_nods if row.status=='pending' %}
+        <div class="community-comment"><p><b>{{ person(row.from_id) }}</b> <span data-i18n="cm.shake.noddedYou">向你点了头</span>{% if row.message %}：{{ row.message }}{% endif %}</p>
+            <form method="post" action="{{ url_for('community.answer_nod', nod_id=row.id) }}" class="community-join">
+                <input type="hidden" name="csrf" value="{{ community_csrf }}">
+                <button name="decision" value="accept" class="community-primary" data-i18n="cm.shake.nodBack">也点头</button>
+                <button name="decision" value="decline" data-i18n="cm.shake.decline">先不了</button>
+            </form>
+        </div>
+        {% endfor %}
+        {% for row in incoming_asks %}
+        <div class="community-comment"><p><b>{{ person(row.from_id) }}</b>
+            {% if row.kind=='apply' %}<span data-i18n="cm.shake.wantsJoin">想加入</span>{% else %}<span data-i18n="cm.shake.invitesYou">邀请你加入</span>{% endif %}
+            「{{ plan_title(row.plan_id) }}」{% if row.message %}：{{ row.message }}{% endif %}</p>
+            <form method="post" action="{{ url_for('community.answer_ask', ask_id=row.id) }}" class="community-join">
+                <input type="hidden" name="csrf" value="{{ community_csrf }}">
+                <button name="decision" value="accept" class="community-primary" data-i18n="cm.shake.accept">同意</button>
+                <button name="decision" value="decline" data-i18n="cm.shake.decline">先不了</button>
+            </form>
+        </div>
+        {% endfor %}
+        {% if not incoming_nods and not incoming_asks %}<p class="community-muted" data-i18n="cm.shake.quiet">现在没有要回的招呼。</p>{% endif %}
+    </article>
+    {% if outgoing_nods %}
+    <article class="community-card"><h2 data-i18n="cm.shake.sentTitle">你点过的头</h2>
+        {% for row in outgoing_nods %}
+        <p><b>{{ person(row.to_id) }}</b>
+            {% if row.status=='accepted' %}<span data-i18n="cm.shake.bothNod">两边都点头了</span>{% elif row.status=='declined' %}<span data-i18n="cm.shake.theyDeclined">对方先不交换</span>{% else %}<span data-i18n="cm.shake.waitThem">等对方点头</span>{% endif %}
+            {% if row.message %}：{{ row.message }}{% endif %}</p>
+        {% endfor %}
+    </article>
+    {% endif %}
+</div>
+{% endblock %}
