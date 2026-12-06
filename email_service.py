@@ -111,6 +111,68 @@ def send_weekly_rule_notice_email(to_email, mail_config):
     return _dispatch_email(to_email, subject, body, mail_config, text_body, kind='optional')
 
 
+def send_shake_launch_email(to_email, mail_config):
+    """告诉填完恋爱问卷的同学：摇人上线了。"""
+    site = (mail_config.get("public_url") or "https://campusmatch.com.cn").rstrip("/")
+    shake_url = site + "/community/shake"
+    subject = "找搭子功能上线啦"
+    text_body = f"""CampusMatch
+
+找搭子功能上线啦
+
+填过的恋爱匹配问卷的朋友们。现在可以用它认识同性朋友：打开摇人，名片上已经摘抄好草稿，看一眼保存就能被同性别的同学看见。两边都点头之后，会看见学校邮箱。并且可以生成属于自己的个人卡片用于分享，方便大家认识更多的朋友！
+
+{shake_url}"""
+    body = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"></head>
+<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;color:#18201c;line-height:1.7;">
+    <div style="font-family:Arial,sans-serif;font-size:26px;font-weight:800;color:#145f53;">CampusMatch</div>
+    <div style="width:42px;height:4px;background:#d8ec68;margin:16px 0 28px;"></div>
+    <p style="font-size:16px;margin:0 0 12px;">找搭子功能上线啦</p>
+    <p style="font-size:15px;margin:0 0 12px;">填过的恋爱匹配问卷的朋友们。现在可以用它认识同性朋友：打开摇人，名片上已经摘抄好草稿，看一眼保存就能被同性别的同学看见。两边都点头之后，会看见学校邮箱。并且可以生成属于自己的个人卡片用于分享，方便大家认识更多的朋友！</p>
+    <p style="margin:20px 0;"><a href="{_html_esc(shake_url)}" style="display:inline-block;background:#1c1b19;color:#f3efe6;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700;">打开摇人</a></p>
+</body>
+</html>"""
+    if not mail_config.get("enabled"):
+        print(f"[DEV] 摇人上线 → {to_email} {shake_url}")
+        return True, "dev-printed"
+    return _dispatch_email(to_email, subject, body, mail_config, text_body, kind='optional')
+
+
+def send_shake_launch_notices(mail_config, limit=500, dry_run=True):
+    """发给已验证、填完恋爱问卷、且没发过这封信的同学。默认不发。"""
+    from models import db, User
+
+    limit = max(1, int(limit))
+    result = {"dry_run": bool(dry_run), "candidates": 0, "sent": 0, "failed": 0, "emails": []}
+    verified = User.query.filter(User.email_verified.is_(True)).order_by(User.id.asc()).all()
+    targets = []
+    for user in verified:
+        if user.shake_launch_notice_at or user.is_express() or user.is_suspended():
+            continue
+        if not user.ready_to_match():
+            continue
+        targets.append(user)
+        if len(targets) >= limit:
+            break
+    result["candidates"] = len(targets)
+    result["emails"] = [user.email for user in targets]
+    if dry_run:
+        return result
+    for user in targets:
+        ok, info = send_shake_launch_email(user.email, mail_config)
+        if not ok:
+            print(f"[shake-launch] mail failed {user.id}: {info}")
+            result["failed"] += 1
+            continue
+        user.shake_launch_notice_at = datetime.utcnow()
+        result["sent"] += 1
+    if result["sent"]:
+        db.session.commit()
+    return result
+
+
 def send_dormant_reminder_email(to_email, mail_config):
     """三周没来：请他回来看看。不讲每周预约，那是另一封说明信。"""
     site = (mail_config.get("public_url") or "https://campusmatch.com.cn").rstrip("/")

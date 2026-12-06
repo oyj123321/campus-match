@@ -2236,6 +2236,11 @@ def ensure_schema():
         db.session.commit()
         print("[CampusMatch] migrated: users.incomplete_nudge_at")
 
+    if "shake_launch_notice_at" not in user_cols:
+        db.session.execute(text("ALTER TABLE users ADD COLUMN shake_launch_notice_at DATETIME"))
+        db.session.commit()
+        print("[CampusMatch] migrated: users.shake_launch_notice_at")
+
     if "profile_mode" not in user_cols:
         db.session.execute(text("ALTER TABLE users ADD COLUMN profile_mode VARCHAR(16) DEFAULT 'full'"))
         db.session.execute(text("UPDATE users SET profile_mode = 'full' WHERE profile_mode IS NULL"))

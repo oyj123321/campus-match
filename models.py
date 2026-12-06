@@ -142,6 +142,8 @@ class User(db.Model):
     mbti_json = db.Column(db.Text)
     # 上次「未完成问卷」催填邮件时间（UTC）
     incomplete_nudge_at = db.Column(db.DateTime, nullable=True)
+    # 「找搭子可以摇人」上线说明信发出的时间。只发一次。
+    shake_launch_notice_at = db.Column(db.DateTime, nullable=True)
     # full = 39 题问卷；privacy/express = 隐私模式（昵称/性别/取向 + 一段话，微信可选）
     profile_mode = db.Column(db.String(16), default="full")
 

@@ -54,6 +54,18 @@ class TransactionalEmailTextTests(unittest.TestCase):
         self.assertIn("同学乙", text)
         self.assertIn("/matches", text)
 
+    def test_shake_launch_email_uses_the_agreed_copy(self):
+        text = self._plain_text_from(
+            email_service.send_shake_launch_email,
+            "student@example.edu",
+            self.config,
+        )
+        self.assertIn("找搭子功能上线啦", text)
+        self.assertIn("填过的恋爱匹配问卷的朋友们", text)
+        self.assertIn("摘抄好草稿", text)
+        self.assertIn("个人卡片用于分享", text)
+        self.assertIn("https://campusmatch.com.cn/community/shake", text)
+
     def test_incomplete_questionnaire_email_has_plain_text(self):
         text = self._plain_text_from(
             email_service.send_incomplete_nudge_email,
