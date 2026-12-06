@@ -603,10 +603,17 @@ body.page-landing.fest-christmas .ed-dock #step2-card {
     transform-origin: 50% 92%;
     animation: xmWaddle 0.48s ease-in-out infinite;
 }
-.xm-board-snowball {
+.xm-snow-grow {
     width: 30px;
     height: 30px;
     margin: 0 0 2px -8px;
+    transform-origin: 50% 100%;
+    animation: xmSnowGrow 18s linear infinite;
+}
+.xm-board-snowball {
+    display: block;
+    width: 100%;
+    height: 100%;
     filter: drop-shadow(0 6px 8px rgba(12, 42, 82, 0.28));
     animation: xmRoll 0.85s linear infinite;
 }
@@ -1113,6 +1120,11 @@ body.fest-christmas .footer a {
 @keyframes xmRoll {
     to { transform: rotate(360deg); }
 }
+@keyframes xmSnowGrow {
+    0% { transform: scale(0.78); }
+    96% { transform: scale(1.32); }
+    100% { transform: scale(0.78); }
+}
 @keyframes xmPushAcross {
     0% { left: 0; transform: scaleX(1); animation-timing-function: ease-in-out; }
     46% { left: calc(100% - 76px); transform: scaleX(1); animation-timing-function: step-end; }
@@ -1154,7 +1166,7 @@ body.fest-christmas .footer a {
     .xm-board-track { left: 50px; right: 56px; top: -34px; height: 42px; }
     .xm-board-pusher { --span: 58px; }
     .xm-board-penguin { width: 42px; height: 42px; }
-    .xm-board-snowball { width: 22px; height: 22px; margin-bottom: 1px; }
+    .xm-snow-grow { width: 22px; height: 22px; margin-bottom: 1px; }
     .xm-board-gift { width: 32px; height: 32px; top: -22px; right: 10px; }
     .xm-board-flake { width: 36px; height: 36px; top: -16px; left: 12px; }
     .xm-hero-ribbon {
@@ -1171,7 +1183,7 @@ body.fest-christmas .footer a {
 
 @media (prefers-reduced-motion: reduce) {
     .xm-aurora, .xm-bulbs-odd, .xm-bulbs-even, .xm-crest-bg, .xm-snow, .xm-flake3d,
-    .xm-cast-snowman, .xm-cast-penguin, .xm-board-pusher, .xm-board-penguin, .xm-board-snowball, .xm-board-flake,
+    .xm-cast-snowman, .xm-cast-penguin, .xm-board-pusher, .xm-board-penguin, .xm-snow-grow, .xm-board-snowball, .xm-board-flake,
     .xm-hero-ribbon::after, .xm-star, .xm-window {
         animation: none !important;
     }
