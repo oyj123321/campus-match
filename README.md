@@ -97,10 +97,18 @@ campus-match/
 | | 澳门理工大学 | ✅ |
 | | 澳门旅游大学 | ✅ |
 | | 澳门城市大学 | ✅ |
-| Phase 2 | 香港大学 | 🔜 |
-| | 香港中文大学 | 🔜 |
-| | 香港科技大学 | 🔜 |
-| Phase 3 | 深圳/珠海高校 | 📋 |
+| 珠海 | 北京师范大学（北京、珠海共用 mail.bnu.edu.cn） | ✅ |
+| | 北京理工大学（珠海） bitzh.edu.cn | ✅ |
+| | 北师香港浸会大学 mail.bnbu.edu.cn | ✅ |
+| | 中山大学 mail2.sysu.edu.cn（三校区共用） | ✅ |
+| 香港 | 香港大学 connect.hku.hk | ✅ |
+| | 香港中文大学 link.cuhk.edu.hk | ✅ |
+| | 香港科技大学 connect.ust.hk | ✅ |
+| | 香港理工大学 connect.polyu.hk | ✅ |
+| | 香港城市大学 my.cityu.edu.hk | ✅ |
+| | 香港浸会大学 life.hkbu.edu.hk | ✅ |
+| | 岭南大学 ln.hk | ✅ |
+| | 香港教育大学 s.eduhk.hk | ✅ |
 
 加一所学校只需在 `config.py` 的 `SCHOOL_DOMAINS` 加一行域名。
 
