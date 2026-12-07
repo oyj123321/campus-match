@@ -96,10 +96,10 @@ SCHOOL_DOMAINS = {
     # ---- 珠海 ----
     # 学生邮箱是 @mail.bnu.edu.cn，教职员是 @bnu.edu.cn。北京、珠海共用，邮箱分不出校区。
     "北京师范大学": ["mail.bnu.edu.cn", "bnu.edu.cn"],
-    # 学生地址是 @bitzh.edu.cn（网页邮箱在 mail.bitzh.edu.cn）。不收北京校本部 @bit.edu.cn，也不收珠海科技学院 @zhbit.com。
-    "北京理工大学（珠海）": ["bitzh.edu.cn", "mail.bitzh.edu.cn"],
-    # 2025-10 起学生邮箱为 @mail.bnbu.edu.cn。@uic.edu.cn 已于 2026-09-01 停用，不再接受。
-    "北师香港浸会大学": ["mail.bnbu.edu.cn", "bnbu.edu.cn"],
+    # 部门信箱用 @bitzh.edu.cn，就业网仍用 @zhbit.com，两边今天都能收信。网页登录是 mail.zhbit.com，不是邮箱域名。不收北京校本部 @bit.edu.cn。
+    "北京理工大学（珠海）": ["bitzh.edu.cn", "zhbit.com", "mail.bitzh.edu.cn"],
+    # 学生邮箱是 @mail.bnbu.edu.cn。学校公告 2026-09-01 停用 @uic.edu.cn，但 2026-12-07 旧域名仍能收信，先留下。
+    "北师香港浸会大学": ["mail.bnbu.edu.cn", "bnbu.edu.cn", "mail.uic.edu.cn", "uic.edu.cn"],
     # 在读学生打开的是 NetID@mail2.sysu.edu.cn。公务邮箱 @mail.sysu.edu.cn 另收。
     # 广州、珠海、深圳共用这套邮箱，分不出校区。不收毕业生 @alumni.sysu.edu.cn / @mail3.sysu.edu.cn。
     "中山大学": ["mail2.sysu.edu.cn", "mail.sysu.edu.cn"],

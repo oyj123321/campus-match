@@ -27,8 +27,11 @@ class SchoolDomainTests(unittest.TestCase):
             "2021001001@mail.bnu.edu.cn": "北京师范大学",
             "zhangsan@mail.bnu.edu.cn": "北京师范大学",
             "1900001@bitzh.edu.cn": "北京理工大学（珠海）",
+            "1900001@zhbit.com": "北京理工大学（珠海）",
             "1900001@mail.bitzh.edu.cn": "北京理工大学（珠海）",
             "w612345678@mail.bnbu.edu.cn": "北师香港浸会大学",
+            "t300000000@mail.uic.edu.cn": "北师香港浸会大学",
+            "name@uic.edu.cn": "北师香港浸会大学",
             "zhangsan@mail2.sysu.edu.cn": "中山大学",
             "teacher@cityu.edu.hk": "香港城市大学",
             "teacher@cityu.edu.mo": "澳门城市大学",
@@ -38,10 +41,7 @@ class SchoolDomainTests(unittest.TestCase):
 
     def test_closed_or_other_campus_domains_are_rejected(self):
         rejected = [
-            "student@uic.edu.cn",
-            "student@mail.uic.edu.cn",
             "1120200000@bit.edu.cn",
-            "student@zhbit.com",
             "student@mail.zhbit.com",
             "netid@alumni.sysu.edu.cn",
             "netid@mail3.sysu.edu.cn",
