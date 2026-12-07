@@ -12,6 +12,7 @@ All notable changes to CampusMatch.
 - 首页框上的小企鹅一直站在右上角，礼物旁边，不会动。
 
 ### 改动
+- **Improved**：注册框不再把每所学校的邮箱域名铺成一段。平时只留「用你平时打开的学生邮箱」。填到科大学号 `@must.edu.mo`、北京校本部 `@bit.edu.cn`、中大毕业生邮箱或教大校友邮箱时，才换成对应的那一句（`templates/index.html`、`static/i18n.js`）。各校域名仍在页面下方的路线图里。
 - **Fixed**：北师大的注册说明改成和其他学校一样，只写 `@mail.bnu.edu.cn`。这个域名本来就接受任意邮箱名，不要求前面必须是学号。
 - **Fixed**：再核了一遍各校收信记录。北理工（珠海）补上仍在收信的 `@zhbit.com`，不只认 `@bitzh.edu.cn`。北师香港浸会大学公告说 `@uic.edu.cn` 已停用，但这个域名今天仍能收信，先留下。北京校本部 `@bit.edu.cn`、中山大学毕业生邮箱、教大 `@friends.eduhk.hk`、浸会退休域名仍不收。
 - **Added**：开放珠海和香港八大的学校邮箱。学生域名放在前面：港大 `connect.hku.hk`、中大 `link.cuhk.edu.hk`、港科大 `connect.ust.hk`、理工 `connect.polyu.hk`、港城大 `my.cityu.edu.hk`、浸会 `life.hkbu.edu.hk`、岭南 `ln.hk`、教大 `s.eduhk.hk`、北师大 `mail.bnu.edu.cn`、北理工（珠海）`bitzh.edu.cn`、北师香港浸会大学 `mail.bnbu.edu.cn`、中山大学 `mail2.sysu.edu.cn`。教职员域名另收。同一人用两个域名不能各开一号。不收已停用的 `@uic.edu.cn`、北京校本部 `@bit.edu.cn`、珠海科技学院 `@zhbit.com`、中大毕业生邮箱。北师大和中山大学的邮箱分不出校区，学校名不写成只限珠海（`config.py`）。
