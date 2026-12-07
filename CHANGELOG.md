@@ -5,12 +5,14 @@ All notable changes to CampusMatch.
 ## [Unreleased]
 
 ### 问题（上次）
+- 注册只开放澳门五校。科大曾只认 `@must.edu.mo`，学生实际打开的是 `@student.must.edu.mo`，验证码进不了网页邮箱。旅游大学新旧域名又曾被当成同一个人拦住。
 - 管理员的找搭子实时页只看局和加入的人，填了摇人名片的同学不会出现。
 - 摇人点头和邀请合在一天 8 次里，没有单独卡住「每天最多点头 5 次」。
 - 冰雪节首页右上角的礼盒只能看，点不开，也没有礼物。
 - 首页框上的小企鹅一直站在右上角，礼物旁边，不会动。
 
 ### 改动
+- **Added**：开放珠海和香港八大的学校邮箱。学生域名放在前面：港大 `connect.hku.hk`、中大 `link.cuhk.edu.hk`、港科大 `connect.ust.hk`、理工 `connect.polyu.hk`、港城大 `my.cityu.edu.hk`、浸会 `life.hkbu.edu.hk`、岭南 `ln.hk`、教大 `s.eduhk.hk`、北师大 `mail.bnu.edu.cn`、北理工（珠海）`bitzh.edu.cn`、北师香港浸会大学 `mail.bnbu.edu.cn`、中山大学 `mail2.sysu.edu.cn`。教职员域名另收。同一人用两个域名不能各开一号。不收已停用的 `@uic.edu.cn`、北京校本部 `@bit.edu.cn`、珠海科技学院 `@zhbit.com`、中大毕业生邮箱。北师大和中山大学的邮箱分不出校区，学校名不写成只限珠海（`config.py`）。
 - **Added**：管理员「搭子 / 舍友」实时页加上摇人名片。每 8 秒更新填了名片的人数、正在展示的人数、今日更新，以及最近的名片和点头。名单只有昵称、学校、性别和一句介绍，不显示邮箱和学号（`admin_dashboard.py`、`templates/admin_gather.html`）。
 - **Changed**：摇人里自己先点头每天最多 5 次，用完这一批就不再出现点头按钮。对方先点了头、你回「也点头」不占这 5 次。邀请进小队仍是每天 8 次（`shake.py`、`templates/shake_board.html`）。
 - **Added**：冰雪节期间，点首页框上的礼盒会弹出一张夜场卡片海报，写着送一次找搭子的摇人刷新。用学校邮箱登录后记在账号上，每人一次。摇人当天因此可以再换一批（`app.py`、`shake.py`、`static/community_share.js`）。

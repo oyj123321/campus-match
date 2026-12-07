@@ -93,13 +93,27 @@ SCHOOL_DOMAINS = {
     "澳门旅游大学":   ["utm.edu.mo", "iftm.edu.mo", "ift.edu.mo"],
     "澳门城市大学":   ["cityu.edu.mo"],
 
-    # ---- 香港（后续开放）----
-    # "香港大学":       ["hku.hk", "connect.hku.hk"],
-    # "香港中文大学":   ["link.cuhk.edu.hk", "cuhk.edu.hk"],
-    # "香港科技大学":   ["ust.hk", "connect.ust.hk"],
-    # "香港理工大学":   ["polyu.edu.hk", "connect.polyu.hk"],
-    # "香港城市大学":   ["cityu.edu.hk"],
-    # "香港浸会大学":   ["hkbu.edu.hk"],
+    # ---- 珠海 ----
+    # 学生邮箱是学号@mail.bnu.edu.cn，教职员是 @bnu.edu.cn。北京、珠海共用，邮箱分不出校区。
+    "北京师范大学": ["mail.bnu.edu.cn", "bnu.edu.cn"],
+    # 学生地址是 @bitzh.edu.cn（网页邮箱在 mail.bitzh.edu.cn）。不收北京校本部 @bit.edu.cn，也不收珠海科技学院 @zhbit.com。
+    "北京理工大学（珠海）": ["bitzh.edu.cn", "mail.bitzh.edu.cn"],
+    # 2025-10 起学生邮箱为 @mail.bnbu.edu.cn。@uic.edu.cn 已于 2026-09-01 停用，不再接受。
+    "北师香港浸会大学": ["mail.bnbu.edu.cn", "bnbu.edu.cn"],
+    # 在读学生打开的是 NetID@mail2.sysu.edu.cn。公务邮箱 @mail.sysu.edu.cn 另收。
+    # 广州、珠海、深圳共用这套邮箱，分不出校区。不收毕业生 @alumni.sysu.edu.cn / @mail3.sysu.edu.cn。
+    "中山大学": ["mail2.sysu.edu.cn", "mail.sysu.edu.cn"],
+
+    # ---- 香港八大 ----
+    # 每校先写学生网页邮箱，再写教职员域名。同一本地名跨域名仍视为同一人，不能各开一号。
+    "香港大学": ["connect.hku.hk", "hku.hk"],
+    "香港中文大学": ["link.cuhk.edu.hk", "cuhk.edu.hk"],
+    "香港科技大学": ["connect.ust.hk", "ust.hk"],
+    "香港理工大学": ["connect.polyu.hk", "polyu.edu.hk"],
+    "香港城市大学": ["my.cityu.edu.hk", "cityu.edu.hk"],
+    "香港浸会大学": ["life.hkbu.edu.hk", "hkbu.edu.hk"],
+    "岭南大学": ["ln.hk", "ln.edu.hk"],
+    "香港教育大学": ["s.eduhk.hk", "eduhk.hk"],
 }
 
 # 匹配配置

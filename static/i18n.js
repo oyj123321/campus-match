@@ -14,7 +14,19 @@
         '澳门科技大学': { tw: '澳門科技大學', en: 'Macau Univ. of Science & Technology', pt: 'Univ. de Ciência e Tecnologia de Macau' },
         '澳门理工大学': { tw: '澳門理工大學', en: 'Macao Polytechnic University', pt: 'Universidade Politécnica de Macau' },
         '澳门旅游大学': { tw: '澳門旅遊大學', en: 'Macao University of Tourism', pt: 'Universidade de Turismo de Macau' },
-        '澳门城市大学': { tw: '澳門城市大學', en: 'City University of Macau', pt: 'Universidade da Cidade de Macau' }
+        '澳门城市大学': { tw: '澳門城市大學', en: 'City University of Macau', pt: 'Universidade da Cidade de Macau' },
+        '北京师范大学': { tw: '北京師範大學', en: 'Beijing Normal University', pt: 'Beijing Normal University' },
+        '北京理工大学（珠海）': { tw: '北京理工大學（珠海）', en: 'Beijing Institute of Technology, Zhuhai', pt: 'Instituto de Tecnologia de Pequim, Zhuhai' },
+        '北师香港浸会大学': { tw: '北師香港浸會大學', en: 'Beijing Normal-Hong Kong Baptist University', pt: 'BNBU' },
+        '中山大学': { tw: '中山大學', en: 'Sun Yat-sen University', pt: 'Universidade Sun Yat-sen' },
+        '香港大学': { tw: '香港大學', en: 'University of Hong Kong', pt: 'Universidade de Hong Kong' },
+        '香港中文大学': { tw: '香港中文大學', en: 'Chinese University of Hong Kong', pt: 'Universidade Chinesa de Hong Kong' },
+        '香港科技大学': { tw: '香港科技大學', en: 'Hong Kong University of Science and Technology', pt: 'Universidade de Ciência e Tecnologia de Hong Kong' },
+        '香港理工大学': { tw: '香港理工大學', en: 'Hong Kong Polytechnic University', pt: 'Universidade Politécnica de Hong Kong' },
+        '香港城市大学': { tw: '香港城市大學', en: 'City University of Hong Kong', pt: 'Universidade da Cidade de Hong Kong' },
+        '香港浸会大学': { tw: '香港浸會大學', en: 'Hong Kong Baptist University', pt: 'Universidade Batista de Hong Kong' },
+        '岭南大学': { tw: '嶺南大學', en: 'Lingnan University', pt: 'Universidade Lingnan' },
+        '香港教育大学': { tw: '香港教育大學', en: 'Education University of Hong Kong', pt: 'Universidade de Educação de Hong Kong' }
     };
 
     var WEEKDAYS = {
@@ -186,6 +198,7 @@
         'stat.pre': '已有', 'stat.post': '位同学注册加入 · 揭晓时间',
         'step1.title': '① 输入学校邮箱', 'form.email': '学校邮箱', 'form.email.ph': '例如：yc12345@um.edu.mo',
         'form.email.must': '科大学生请用 学号@student.must.edu.mo（Outlook 网页邮箱）；学号@must.edu.mo 收不到验证码。',
+        'form.email.domains': '学生请用自己打开的邮箱。港大 @connect.hku.hk，中大 @link.cuhk.edu.hk，港科大 @connect.ust.hk，理工 @connect.polyu.hk，港城大 @my.cityu.edu.hk，浸会 @life.hkbu.edu.hk，岭南 @ln.hk，教大 @s.eduhk.hk。中山大学用 @mail2.sysu.edu.cn，广州、珠海、深圳共用，毕业生邮箱不能注册。北师大用学号@mail.bnu.edu.cn，北京和珠海也共用。北师香港浸会大学用 @mail.bnbu.edu.cn，@uic.edu.cn 已停用。北理工（珠海）用 @bitzh.edu.cn，不是北京校本部的 @bit.edu.cn。',
         'form.invite': '邀请码（选填）',
         'form.invite.ph': '朋友卡片上的 6 位码',
         'form.invite.hint': '填了且对方资料齐，双方本周可多一次匹配；跨校也可以。',
@@ -574,6 +587,7 @@
         'stat.pre': '已有', 'stat.post': '位同學註冊加入 · 揭曉時間',
         'step1.title': '① 輸入學校信箱', 'form.email': '學校信箱', 'form.email.ph': '例如：yc12345@um.edu.mo',
         'form.email.must': '科大學生請用 學號@student.must.edu.mo（Outlook 網頁信箱）；學號@must.edu.mo 收不到驗證碼。',
+        'form.email.domains': '學生請用自己打開的信箱。港大 @connect.hku.hk，中大 @link.cuhk.edu.hk，港科大 @connect.ust.hk，理工 @connect.polyu.hk，港城大 @my.cityu.edu.hk，浸會 @life.hkbu.edu.hk，嶺南 @ln.hk，教大 @s.eduhk.hk。中山大學用 @mail2.sysu.edu.cn，廣州、珠海、深圳共用，畢業生信箱不能註冊。北師大用學號@mail.bnu.edu.cn，北京和珠海也共用。北師香港浸會大學用 @mail.bnbu.edu.cn，@uic.edu.cn 已停用。北理工（珠海）用 @bitzh.edu.cn，不是北京校本部的 @bit.edu.cn。',
         'form.invite': '邀請碼（選填）',
         'form.invite.ph': '朋友卡片上的 6 位碼',
         'form.invite.hint': '填了且對方資料齊，雙方本週可多一次配對；跨校也可以。',
@@ -959,6 +973,7 @@
         'stat.pre': 'Joined by', 'stat.post': 'registered students · reveal at',
         'step1.title': '① Enter your school email', 'form.email': 'School email', 'form.email.ph': 'e.g. yc12345@um.edu.mo',
         'form.email.must': 'MUST students: use studentID@student.must.edu.mo (Outlook webmail). A numeric ID @must.edu.mo will not show the code in web Outlook.',
+        'form.email.domains': 'Use the mailbox you actually open. HKU @connect.hku.hk, CUHK @link.cuhk.edu.hk, HKUST @connect.ust.hk, PolyU @connect.polyu.hk, CityU @my.cityu.edu.hk, HKBU @life.hkbu.edu.hk, Lingnan @ln.hk, EdUHK @s.eduhk.hk. Sun Yat-sen students use @mail2.sysu.edu.cn (Guangzhou, Zhuhai and Shenzhen share it; alumni mail cannot register). Beijing Normal students use ID@mail.bnu.edu.cn (Beijing and Zhuhai share it). BNBU uses @mail.bnbu.edu.cn; @uic.edu.cn no longer works. BIT Zhuhai uses @bitzh.edu.cn, not the Beijing campus @bit.edu.cn.',
         'form.invite': 'Invite code (optional)',
         'form.invite.ph': '6-character code on a friend’s card',
         'form.invite.hint': 'After they finish their profile, you both get one extra match this week — any campus is fine.',
@@ -1344,6 +1359,7 @@
         'stat.pre': 'Já somos', 'stat.post': 'estudantes registados · revelação',
         'step1.title': '① Introduz o teu email escolar', 'form.email': 'Email escolar', 'form.email.ph': 'ex.: yc12345@um.edu.mo',
         'form.email.must': 'Alunos da MUST: usa numero@student.must.edu.mo (Outlook web). Um número @must.edu.mo não mostra o código no Outlook web.',
+        'form.email.domains': 'Usa a caixa que realmente abres. HKU @connect.hku.hk, CUHK @link.cuhk.edu.hk, HKUST @connect.ust.hk, PolyU @connect.polyu.hk, CityU @my.cityu.edu.hk, HKBU @life.hkbu.edu.hk, Lingnan @ln.hk, EdUHK @s.eduhk.hk. Sun Yat-sen: @mail2.sysu.edu.cn (Cantão, Zhuhai e Shenzhen partilham; e-mail de alumni não regista). Beijing Normal: número@mail.bnu.edu.cn (Pequim e Zhuhai partilham). BNBU: @mail.bnbu.edu.cn; @uic.edu.cn já não funciona. BIT Zhuhai: @bitzh.edu.cn, não o campus de Pequim @bit.edu.cn.',
         'form.invite': 'Código de convite (opcional)',
         'form.invite.ph': 'Código de 6 caracteres no cartão de um amigo',
         'form.invite.hint': 'Quando o perfil estiver completo, ambos ganham mais um match esta semana — qualquer campus serve.',
