@@ -25,6 +25,7 @@ class SchoolDomainTests(unittest.TestCase):
             "s123456@ln.hk": "岭南大学",
             "s1234567@s.eduhk.hk": "香港教育大学",
             "2021001001@mail.bnu.edu.cn": "北京师范大学",
+            "zhangsan@mail.bnu.edu.cn": "北京师范大学",
             "1900001@bitzh.edu.cn": "北京理工大学（珠海）",
             "1900001@mail.bitzh.edu.cn": "北京理工大学（珠海）",
             "w612345678@mail.bnbu.edu.cn": "北师香港浸会大学",

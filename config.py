@@ -94,7 +94,7 @@ SCHOOL_DOMAINS = {
     "澳门城市大学":   ["cityu.edu.mo"],
 
     # ---- 珠海 ----
-    # 学生邮箱是学号@mail.bnu.edu.cn，教职员是 @bnu.edu.cn。北京、珠海共用，邮箱分不出校区。
+    # 学生邮箱是 @mail.bnu.edu.cn，教职员是 @bnu.edu.cn。北京、珠海共用，邮箱分不出校区。
     "北京师范大学": ["mail.bnu.edu.cn", "bnu.edu.cn"],
     # 学生地址是 @bitzh.edu.cn（网页邮箱在 mail.bitzh.edu.cn）。不收北京校本部 @bit.edu.cn，也不收珠海科技学院 @zhbit.com。
     "北京理工大学（珠海）": ["bitzh.edu.cn", "mail.bitzh.edu.cn"],

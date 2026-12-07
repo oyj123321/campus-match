@@ -12,6 +12,7 @@ All notable changes to CampusMatch.
 - 首页框上的小企鹅一直站在右上角，礼物旁边，不会动。
 
 ### 改动
+- **Fixed**：北师大的注册说明改成和其他学校一样，只写 `@mail.bnu.edu.cn`。这个域名本来就接受任意邮箱名，不要求前面必须是学号。
 - **Added**：开放珠海和香港八大的学校邮箱。学生域名放在前面：港大 `connect.hku.hk`、中大 `link.cuhk.edu.hk`、港科大 `connect.ust.hk`、理工 `connect.polyu.hk`、港城大 `my.cityu.edu.hk`、浸会 `life.hkbu.edu.hk`、岭南 `ln.hk`、教大 `s.eduhk.hk`、北师大 `mail.bnu.edu.cn`、北理工（珠海）`bitzh.edu.cn`、北师香港浸会大学 `mail.bnbu.edu.cn`、中山大学 `mail2.sysu.edu.cn`。教职员域名另收。同一人用两个域名不能各开一号。不收已停用的 `@uic.edu.cn`、北京校本部 `@bit.edu.cn`、珠海科技学院 `@zhbit.com`、中大毕业生邮箱。北师大和中山大学的邮箱分不出校区，学校名不写成只限珠海（`config.py`）。
 - **Added**：管理员「搭子 / 舍友」实时页加上摇人名片。每 8 秒更新填了名片的人数、正在展示的人数、今日更新，以及最近的名片和点头。名单只有昵称、学校、性别和一句介绍，不显示邮箱和学号（`admin_dashboard.py`、`templates/admin_gather.html`）。
 - **Changed**：摇人里自己先点头每天最多 5 次，用完这一批就不再出现点头按钮。对方先点了头、你回「也点头」不占这 5 次。邀请进小队仍是每天 8 次（`shake.py`、`templates/shake_board.html`）。
