@@ -514,7 +514,8 @@ def prefs():
         chosen = request.form.get("gender", "")
         if chosen not in ("male", "female"):
             abort(400, "先选男或女。摇人只和同性互相看见。")
-        user.gender = chosen
+        if user.apply_gender(chosen):
+            abort(400, "先选男或女。摇人只和同性互相看见。")
     about = _clean(request.form.get("about", ""), 300)
     note = _clean(request.form.get("note", ""), 300)
     card = _card(user.id) or ShakeCard(user_id=user.id)
