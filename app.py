@@ -749,12 +749,17 @@ def questionnaire_page():
     user = get_current_user()
     if not user.email_verified:
         return redirect(url_for("verify_page"))
+    if user.gender_is_set() and user.gender_changed_at is None:
+        user.gender_changed_at = datetime.utcnow()
+        db.session.commit()
     return render_template(
         "questionnaire.html",
         user=user,
         questions=QUESTIONS,
         schools=list(SCHOOL_DOMAINS.keys()),
         cross_school_enabled=CROSS_SCHOOL_MATCHING_ENABLED,
+        gender_locked=user.gender_is_set() and not user.gender_change_open(),
+        gender_next=user.gender_next_change_date(),
     )
 
 
@@ -1194,6 +1199,10 @@ def api_express_profile():
         return api_err("err.express_name")
     if gender not in ("male", "female") or looking_for not in LOOKING_FOR_VALUES:
         return api_err("err.need_gender")
+    gender_error = user.apply_gender(gender)
+    if gender_error:
+        db.session.commit()
+        return api_err(gender_error, date=user.gender_next_change_date() or "")
     if len(bio) < EXPRESS_BIO_MIN:
         return api_err("err.express_bio", n=EXPRESS_BIO_MIN)
     age_error = apply_age_fields(user, data)
@@ -1210,7 +1219,6 @@ def api_express_profile():
     if "bachelor_tier" in data or "bachelor_require" in data or "education_level" in data:
         deactivate_bachelor_violations(user)
     user.name = name[:32]
-    user.gender = gender
     user.looking_for = looking_for
     user.bio = bio[:800]
     contact = (data.get("wechat_id") or "").strip()
@@ -1729,13 +1737,16 @@ def api_me():
 
     # PUT: 更新基本信息（不含问卷）
     data = request.get_json() or {}
+    gender = (data.get("gender") or "").strip()
+    if gender in ("male", "female"):
+        gender_error = user.apply_gender(gender)
+        if gender_error:
+            db.session.commit()
+            return api_err(gender_error, date=user.gender_next_change_date() or "")
     age_error = apply_age_fields(user, data, required=("age" in data and not user.is_express()))
     if age_error:
         return api_err(age_error)
     user.name = (data.get("name") or "").strip() or user.name
-    gender = (data.get("gender") or "").strip()
-    if gender in ("male", "female"):
-        user.gender = gender
     looking_for = (data.get("looking_for") or "").strip()
     if looking_for in LOOKING_FOR_VALUES:
         user.looking_for = looking_for
@@ -2321,6 +2332,15 @@ def ensure_schema():
         db.session.execute(text("ALTER TABLE users ADD COLUMN suspended_until DATETIME"))
         db.session.commit()
         print("[CampusMatch] migrated: users.suspended_until")
+
+    if "gender_changed_at" not in user_cols:
+        db.session.execute(text("ALTER TABLE users ADD COLUMN gender_changed_at DATETIME"))
+        db.session.execute(text(
+            "UPDATE users SET gender_changed_at = CURRENT_TIMESTAMP "
+            "WHERE gender IN ('male', 'female') AND gender_changed_at IS NULL"
+        ))
+        db.session.commit()
+        print("[CampusMatch] migrated: users.gender_changed_at")
 
     if "icebreaker_followup_sent" not in match_cols:
         db.session.execute(text("ALTER TABLE matches ADD COLUMN icebreaker_followup_sent BOOLEAN DEFAULT 0"))

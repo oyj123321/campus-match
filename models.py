@@ -1,7 +1,8 @@
 """CampusMatch 数据库模型 v2"""
 
 from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 import secrets, json
 
 db = SQLAlchemy()
@@ -73,6 +74,8 @@ class User(db.Model):
     # 基本信息
     name = db.Column(db.String(32))
     gender = db.Column(db.String(16))       # male / female
+    # 最近一次把性别改成男或女的时间（UTC）。改成另一个性别要满 90 天。
+    gender_changed_at = db.Column(db.DateTime, nullable=True)
     # 择偶取向：想匹配的性别 male / female / both（男女不限）
     looking_for = db.Column(db.String(16))
     # bachelor / master / doctorate（本 / 硕 / 博）
@@ -414,6 +417,49 @@ class User(db.Model):
                 out.append(name)
         self.cross_schools_json = json.dumps(out, ensure_ascii=False)
         self.allow_cross_school = bool(out)
+
+    def gender_is_set(self):
+        return self.gender in ("male", "female")
+
+    def gender_change_open(self, now=None):
+        """还没填过可以马上选。已填过的，满 90 天才可以换成另一个。"""
+        if not self.gender_is_set():
+            return True
+        if self.gender_changed_at is None:
+            return False
+        now = now or datetime.utcnow()
+        return now >= self.gender_changed_at + timedelta(days=90)
+
+    def gender_next_change_date(self, now=None):
+        """锁定期内返回上海时区的下次可改日期；可以改或还没填过则返回 None。"""
+        if not self.gender_is_set() or self.gender_change_open(now):
+            return None
+        now = now or datetime.utcnow()
+        start = self.gender_changed_at or now
+        unlock = (start + timedelta(days=90)).replace(tzinfo=timezone.utc)
+        return unlock.astimezone(ZoneInfo("Asia/Shanghai")).strftime("%Y-%m-%d")
+
+    def apply_gender(self, gender, now=None):
+        """写入性别。相同值直接通过。返回错误码，或 None。"""
+        now = now or datetime.utcnow()
+        if gender not in ("male", "female"):
+            return "err.need_gender"
+        current = self.gender if self.gender_is_set() else None
+        if current == gender:
+            if self.gender_changed_at is None:
+                self.gender_changed_at = now
+            return None
+        if current is None:
+            self.gender = gender
+            self.gender_changed_at = now
+            return None
+        if not self.gender_change_open(now):
+            if self.gender_changed_at is None:
+                self.gender_changed_at = now
+            return "err.gender_locked"
+        self.gender = gender
+        self.gender_changed_at = now
+        return None
 
     def to_dict(self):
         return {

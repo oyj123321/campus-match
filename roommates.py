@@ -310,7 +310,8 @@ def save():
     if user.gender not in ("male", "female"):
         if picked not in ("male", "female"):
             abort(400, "宿舍按性别分，请先选择你的性别。")
-        user.gender = picked
+        if user.apply_gender(picked):
+            abort(400, "宿舍按性别分，请先选择你的性别。")
     options = place_options(user.school, degree, user.gender)
     official = tuple(name for name in options if name != OFF_CAMPUS)
     posted = request.form.get("college", "").strip()
