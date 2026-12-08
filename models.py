@@ -716,6 +716,10 @@ class ShakeCard(db.Model):
     __tablename__ = "shake_cards"
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
     looking = db.Column(db.Boolean, nullable=False, default=True)
+    # 愿意被异性刷到。对方还要自己打开「刷到异性」，才会在对方的摇人里出现。
+    open_cross = db.Column(db.Boolean, nullable=False, default=False)
+    # 自己的摇人里也出现愿意被异性刷到的异性。
+    see_cross = db.Column(db.Boolean, nullable=False, default=False)
     topics_json = db.Column(db.Text, nullable=False, default="[]")
     about = db.Column(db.String(300), nullable=False, default="")
     note = db.Column(db.String(300), nullable=False, default="")

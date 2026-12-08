@@ -253,6 +253,19 @@ def _need_card(user, kind):
     return None
 
 
+def _shake_visible(viewer, other, viewer_card, other_card):
+    """同性默认同池。异性要两边都点头才出现：自己打开刷到异性，对方愿意被异性刷到。"""
+    if not other or not other_card or not other_card.looking or viewer.id == other.id:
+        return False
+    if not other.email_verified or other.is_suspended():
+        return False
+    if viewer.gender not in ("male", "female") or other.gender not in ("male", "female"):
+        return False
+    if viewer.gender == other.gender:
+        return True
+    return bool(viewer_card and viewer_card.see_cross and other_card.open_cross)
+
+
 def _score_person(me, other):
     score = 0
     if me.school and me.school == other.school:
@@ -264,13 +277,12 @@ def _score_person(me, other):
 
 def _ranked_people(user):
     rows = []
+    mine = _card(user.id)
     cards = ShakeCard.query.filter(
         ShakeCard.looking.is_(True), ShakeCard.user_id != user.id).all()
     for card in cards:
         other = card.user
-        if not other or user.gender not in ("male", "female") or other.gender != user.gender:
-            continue
-        if not other.email_verified or other.is_suspended():
+        if not _shake_visible(user, other, mine, card):
             continue
         rows.append((_score_person(user, other), other.id, other, card))
     rows.sort(key=lambda row: (-row[0], row[1]))
@@ -343,13 +355,12 @@ def _person_cards(user, page):
     incoming = {row.from_id: row for row in ShakeNod.query.filter_by(to_id=user.id)}
     invited = {row.to_id for row in ShakeAsk.query.filter_by(from_id=user.id, kind="invite", status="pending")}
     plans = _my_plans(user)
+    mine = _card(user.id)
     cards = []
     for target_id in page["ids"]:
         other = db.session.get(User, target_id)
         card = _card(target_id)
-        if not other or not card or not card.looking or user.gender not in ("male", "female") or other.gender != user.gender:
-            continue
-        if not other.email_verified or other.is_suspended():
+        if not _shake_visible(user, other, mine, card):
             continue
         mine = ShakeNod.query.filter_by(from_id=user.id, to_id=target_id).first()
         theirs = incoming.get(target_id)
@@ -489,6 +500,10 @@ def ensure_shake_columns():
     if cols and "about" not in cols:
         db.session.execute(text("ALTER TABLE shake_cards ADD COLUMN about VARCHAR(300) DEFAULT ''"))
         db.session.commit()
+    for column in ("open_cross", "see_cross"):
+        if cols and column not in cols:
+            db.session.execute(text(f"ALTER TABLE shake_cards ADD COLUMN {column} BOOLEAN DEFAULT 0"))
+            db.session.commit()
 
 
 def prefs():
@@ -508,6 +523,8 @@ def prefs():
                                seeds=pack, auto=bool(suggested and about == suggested),
                                suggested=suggested if suggested and suggested != about else "",
                                next_kind="person", saved=bool(card), looking=card.looking if card else True,
+                               open_cross=bool(card and card.open_cross),
+                               see_cross=bool(card and card.see_cross),
                                share=_share_card(user, about, note) if card else None)
     guard_muted()
     if user.gender not in ("male", "female"):
@@ -520,6 +537,8 @@ def prefs():
     note = _clean(request.form.get("note", ""), 300)
     card = _card(user.id) or ShakeCard(user_id=user.id)
     card.looking = request.form.get("looking") == "1"
+    card.open_cross = request.form.get("open_cross") == "1"
+    card.see_cross = request.form.get("see_cross") == "1"
     card.about = about
     card.note = note
     card.topics_json = "[]"
@@ -603,9 +622,7 @@ def nod():
         abort(400, "没有找到这位同学。")
     other = db.session.get(User, other_id)
     other_card = _card(other_id)
-    if (not other or not other_card or not other_card.looking or other.id == user.id
-            or user.gender not in ("male", "female") or other.gender != user.gender
-            or not other.email_verified or other.is_suspended()):
+    if not _shake_visible(user, other, _card(user.id), other_card):
         abort(400, "这位同学现在不在摇人里。")
     _open_nod(user, other, _clean(request.form.get("message", ""), 200))
     return redirect(request.referrer or url_for("community.inbox"))
@@ -724,9 +741,7 @@ def _send_ask():
         abort(400, "没有找到这位同学。")
     other = db.session.get(User, other_id)
     other_card = _card(other_id) if other else None
-    if (plan.author_id != user.id or not other_card or not other_card.looking
-            or user.gender not in ("male", "female") or other.gender != user.gender
-            or not other.email_verified or other.is_suspended()):
+    if plan.author_id != user.id or not _shake_visible(user, other, _card(user.id), other_card):
         abort(400, "这位同学现在不在摇人里。")
     if not _audience_ok(plan, other) or not _open_seat(plan):
         abort(400, "这场局现在进不去。")
