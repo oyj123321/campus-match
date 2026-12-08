@@ -47,9 +47,10 @@ class ShakeTests(unittest.TestCase):
     def post(self, url, **data):
         return self.client.post(url, data={"csrf": "test-csrf", **data})
 
-    def card(self, user, topics=None, note="周末想自习"):
+    def card(self, user, topics=None, note="周末想自习", **flags):
         db.session.add(ShakeCard(user_id=user.id, looking=True,
-                                 topics_json=json.dumps(topics or ["学习"], ensure_ascii=False), note=note))
+                                 topics_json=json.dumps(topics or ["学习"], ensure_ascii=False),
+                                 note=note, **flags))
         db.session.commit()
 
     def test_seed_uses_interests_and_squads_not_romance(self):
@@ -89,6 +90,30 @@ class ShakeTests(unittest.TestCase):
         self.login(self.her)
         self.post("/community/shake/nod", to_id=self.me.id)
         opened = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertIn(self.me.email, opened)
+        self.assertNotIn("hidden-wechat", opened)
+
+    def test_other_gender_stays_hidden_until_both_opt_in(self):
+        self.card(self.me, see_cross=True)
+        self.card(self.him, note="男生的话")
+        page = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertNotIn("小冬", page)
+        blocked = self.post("/community/shake/nod", to_id=self.him.id)
+        self.assertEqual(blocked.status_code, 400)
+
+    def test_other_gender_shows_when_each_side_opts_in(self):
+        self.card(self.me, see_cross=True, open_cross=True)
+        self.him.wechat_id = "hidden-wechat"
+        self.card(self.him, open_cross=True, see_cross=True, note="男生的话")
+        page = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertIn("小冬", page)
+        self.assertNotIn(self.him.email, page)
+        self.post("/community/shake/nod", to_id=self.him.id)
+        self.login(self.him)
+        back = self.client.get("/community/shake").get_data(as_text=True)
+        self.assertIn("周末想自习", back)
+        self.post("/community/shake/nod", to_id=self.me.id)
+        opened = self.client.get("/community/shake/inbox").get_data(as_text=True)
         self.assertIn(self.me.email, opened)
         self.assertNotIn("hidden-wechat", opened)
 
