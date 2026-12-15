@@ -15,6 +15,7 @@
     document.querySelector('#cm-steps').hidden = true;
     return;
   }
+  document.querySelector('#cm-android').hidden = ios;
   document.querySelector(ios ? '#cm-ios' : '#cm-browser').open = true;
   if (/MicroMessenger|QQ\//i.test(navigator.userAgent))
     status.textContent = '请先从右上角菜单选择在系统浏览器中打开。';

@@ -726,8 +726,12 @@ def mobile_worker():
 
 @app.get("/install")
 def mobile_install():
-    apk = os.path.isfile(os.path.join(app.static_folder, "downloads", "CampusMatch.apk"))
-    return render_template("mobile-install.html", apk=apk)
+    return render_template("mobile-install.html")
+
+
+@app.get("/download/android")
+def android_download():
+    return redirect("https://github.com/oyj123321/campus-match/releases/latest/download/CampusMatch.apk", code=302)
 
 
 @app.route("/")

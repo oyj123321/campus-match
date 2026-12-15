@@ -1,5 +1,7 @@
 # CampusMatch 校园恋爱匹配
 
+[安装到手机](https://campusmatch.com.cn/install) · [下载安卓 APK](https://github.com/oyj123321/campus-match/releases/latest/download/CampusMatch.apk)
+
 **运维入口** · [服务器更新命令与新机迁移清单](docs/server-update.md) · [手机安装与安卓构建](MOBILE.md)
 
 基于深度问卷的校园恋爱匹配平台。学校邮箱注册 → 39题心理问卷 → 余弦相似度匹配 → 邮件通知结果。

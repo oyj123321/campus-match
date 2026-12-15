@@ -43,6 +43,6 @@ sudo journalctl -u campus-match -n 80 --no-pager
 )
 ```
 
-3. 在切换窗口暂停旧机写入和定时任务，完成最终一致性备份。恢复数据库、原来的 `.env`（包括原 SECRET_KEY、邮件配置和 PUBLIC_URL）及其他运行文件，检查服务账号的读写权限。不要把这些文件提交到 GitHub。需要提供安卓下载时，另行恢复正式签名的 `static/downloads/CampusMatch.apk`。Git 拉取不会恢复这些文件。
+3. 在切换窗口暂停旧机写入和定时任务，完成最终一致性备份。恢复数据库、原来的 `.env`（包括原 SECRET_KEY、邮件配置和 PUBLIC_URL）及其他运行文件，检查服务账号的读写权限。不要把这些文件提交到 GitHub。安卓下载由 GitHub Releases 提供，迁移后验证 /download/android 的跳转。Git 拉取不会恢复这些文件。
 4. 按部署指南恢复 systemd 服务、Nginx 和 HTTPS 证书，确认路径正确。执行 `sudo systemctl daemon-reload` 和 `sudo systemctl enable --now campus-match`。不要让两台机器同时跑匹配或发信任务。
 5. 切换域名之前先在新机核对用户数据、首页、登录和安装页。确认后再切换 DNS，并从手机复测。保留旧机和备份，若新机已产生写入，先处理数据同步再回切。

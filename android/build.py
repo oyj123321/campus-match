@@ -8,7 +8,15 @@ platform=sdk/'platforms/android-35/android.jar'
 if not platform.exists():platform=sdk/'android-35/android.jar'
 out=root.parent/'static/downloads/CampusMatch.apk'
 out.parent.mkdir(exist_ok=True)
-def run(*args):subprocess.run([os.path.relpath(a) if isinstance(a,Path) and a.drive==Path.cwd().drive else str(a) for a in args],check=True)
+def run(*args):
+    executable,*params=args
+    if os.name!='nt':
+        executable=executable.with_suffix('')
+    def native(p):
+        if isinstance(p,Path) and p.drive==Path.cwd().drive:
+            return os.path.relpath(p)
+        return str(p)
+    subprocess.run([str(executable),*map(native,params)],check=True)
 with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
  d=Path(tmp);pkg=d/'base.apk';classes=d/'classes';classes.mkdir()
  run(tools/'aapt.exe','package','-f','-M',root/'AndroidManifest.xml','-S',root/'res','-I',platform,'-F',pkg)

@@ -4,6 +4,8 @@ All notable changes to CampusMatch.
 
 ## [Unreleased]
 
+- Android 1.0.0 独立包名与正式签名。安卓版本标签触发编译、验签和 Releases 发布。官网 /install 及 /download/android 使用最新稳定版链接。网站更新仍需服务器拉取重启。
+
 - README 增加服务器更新与迁移入口，统一部署分支和重启命令。仅文档更新，无需重启。
 
 - 全站默认公告更新为主屏幕安装和返回首页保留登录，展开可进入 /install。同步简繁英葡文，保留 SITE_ANNOUNCEMENT 覆盖和关闭行为。

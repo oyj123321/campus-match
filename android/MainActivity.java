@@ -1,4 +1,4 @@
-package cn.com.campusmatch.mobile;
+package cn.com.campusmatch.app;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -26,6 +26,10 @@ public final class MainActivity extends Activity {
             Toast.makeText(this,"没有可打开此链接的应用",Toast.LENGTH_SHORT).show();
         }
     }
+    private String getStringVersion() {
+        try { return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
+        catch (android.content.pm.PackageManager.NameNotFoundException e) { return "unknown"; }
+    }
     @Override public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
         FrameLayout root=new FrameLayout(this);
@@ -51,7 +55,7 @@ public final class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUserAgentString(s.getUserAgentString()+" CampusMatchAndroid/0.1.1");
+        s.setUserAgentString(s.getUserAgentString()+" CampusMatchAndroid/"+getStringVersion());
         CookieManager.getInstance().setAcceptThirdPartyCookies(site,false);
         site.setWebChromeClient(new WebChromeClient(){
             @Override public void onProgressChanged(WebView w,int p) {

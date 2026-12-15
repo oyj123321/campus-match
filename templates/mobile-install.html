@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>安装到手机 · CampusMatch</title><link rel="manifest" href="/static/brand/site.webmanifest?v=2">
 <link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png"><meta name="theme-color" content="#f7f5ef">
-<script defer src="/static/mobile.js"></script>
+<script defer src="/static/mobile.js?v=release1"></script>
 <style>
 *{box-sizing:border-box}body{background:#f7f5ef;color:#171715;font:16px/1.7 system-ui;margin:0}main{width:min(100%,540px);margin:auto;padding:36px 24px}a{color:inherit}img{display:block;margin:44px 0 20px;border-radius:22px}h1{font:700 38px/1.15 system-ui;letter-spacing:-1.4px;margin:0}p{color:#53534c}details{border-top:1px solid #cdcac1;padding:18px 0}summary{cursor:pointer;font-weight:650}li{margin:8px 0}ol{padding-left:24px}.action{display:block;text-align:center;border:0;border-radius:40px;background:#181815;color:white;width:100%;padding:14px;font:600 16px system-ui;text-decoration:none;margin:18px 0}[hidden]{display:none}small{display:block;margin:22px 0;color:#62615c}
 </style></head><body><main><a href="/">← 返回校园</a>
@@ -10,7 +10,11 @@
 <p>把校园放进主屏幕，下次见面只需轻点一下。</p>
 <p id="cm-status" role="status"></p><button id="cm-prompt" class="action" hidden>安装到主屏幕</button>
 <section id="cm-steps">
+<div id="cm-android">
+<a class="action" href="/download/android">下载安卓版 APK</a>
+<small>适用于 Android 7.0 及以上 · 从 GitHub Releases 下载。正式版与旧内测版可同时安装，首次打开需登录。</small>
+</div>
 <details id="cm-ios"><summary>iPhone 和 iPad</summary><ol><li>用 Safari 打开本页，轻点分享。</li><li>选择「添加到主屏幕」。若出现「作为网页 App 打开」，请保持开启。</li><li>点「添加」，回到主屏幕打开 CampusMatch。</li></ol></details>
 <details id="cm-browser"><summary>安卓和电脑浏览器</summary><ol><li>用 Chrome 或 Edge 打开本页。</li><li>在浏览器菜单中选择「安装应用」或「添加到主屏幕」，按提示确认。</li></ol></details>
-{% if apk %}<details><summary>安卓独立安装包</summary><p>适用于 Android 7.0 及以上。请核对网站来源，并按系统提示确认安装。</p><a class="action" download href="/static/downloads/CampusMatch.apk">下载安卓版 APK</a></details>{% endif %}
+
 </section><small>匹配和组局需要联网。首次打开可能需要重新登录。</small></main></body></html>

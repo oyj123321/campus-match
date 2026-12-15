@@ -19,7 +19,9 @@ with sync_playwright() as pw:
   p.wait_for_function('navigator.serviceWorker.controller !== null',timeout=6000)
   assert p.locator('#cm-ios' if ios else '#cm-browser').evaluate('el=>el.open')
   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
-  assert ctx.request.get(url+'/static/downloads/CampusMatch.apk').body()==Path('static/downloads/CampusMatch.apk').read_bytes()
+  assert p.locator('#cm-android').is_visible() == (not ios)
+  download=ctx.request.get(url+'/download/android',max_redirects=0)
+  assert download.status==302 and download.headers['location']=='https://github.com/oyj123321/campus-match/releases/latest/download/CampusMatch.apk'
   assert p.goto(url).status==200
   assert p.locator('#cm-install-link').is_visible()
   assert p.evaluate('caches.open("campusmatch-offline-v1").then(c=>c.keys()).then(l=>l.map(x=>new URL(x.url).pathname))')==['/static/mobile-offline.html']

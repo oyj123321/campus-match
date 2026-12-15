@@ -1,0 +1,41 @@
+name: Android release
+on:
+  push:
+    tags: ['android-v*']
+permissions:
+  contents: read
+concurrency: campusmatch-android-release
+jobs:
+  release:
+    if: github.repository == 'oyj123321/campus-match'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: android-production
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Android SDK components
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build, verify and publish
+        env:
+          CM_RELEASE_P12: ${{ secrets.CM_RELEASE_P12 }}
+          CM_STORE_PASS: ${{ secrets.CM_STORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export CM_KEYSTORE="$RUNNER_TEMP/campus.p12"
+          trap 'rm -f "$CM_KEYSTORE"' EXIT
+          if [ -z "$CM_RELEASE_P12" ] || [ -z "$CM_STORE_PASS" ]; then
+            echo "No cloud signing configured. Use the local release script."
+            exit 1
+          fi
+          printf '%s' "$CM_RELEASE_P12" | base64 --decode > "$CM_KEYSTORE"
+          unset CM_RELEASE_P12
+          python3 android/release.py --publish
