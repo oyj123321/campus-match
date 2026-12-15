@@ -45,7 +45,7 @@
         "age.years": "{n} 岁",
         "age.privacy": "我们会保存你填写的年龄及可选年龄范围，用于双向筛选；配对对象可看到你的年龄，不展示你的筛选范围。",
 
-        'nav.matches': '匹配结果', 'nav.questionnaire': '问卷', 'nav.logout': '返回首页',
+        'nav.matches': '匹配结果', 'nav.questionnaire': '问卷', 'nav.logout': '返回首页', 'home.continue': '继续使用', 'home.signOut': '退出登录',
         'nav.start': '开始',
         'nav.community': '找搭子',
         'nav.roommate': '找舍友',
@@ -434,7 +434,7 @@
         "age.years": "{n} 歲",
         "age.privacy": "我們會儲存你填寫的年齡及可選年齡範圍，用於雙向篩選；配對對象可看到你的年齡，不展示你的篩選範圍。",
 
-        'nav.matches': '配對結果', 'nav.questionnaire': '問卷', 'nav.logout': '返回首頁',
+        'nav.matches': '配對結果', 'nav.questionnaire': '問卷', 'nav.logout': '返回首頁', 'home.continue': '繼續使用', 'home.signOut': '登出',
         'nav.start': '開始',
         'nav.community': '找搭子',
         'nav.roommate': '找舍友',
@@ -819,7 +819,7 @@
         "age.years": "Age {n}",
         "age.privacy": "We store your stated age and optional limits for mutual filtering. Matches can see your age, but not your limits.",
 
-        'nav.matches': 'Matches', 'nav.questionnaire': 'Questionnaire', 'nav.logout': 'Back to home',
+        'nav.matches': 'Matches', 'nav.questionnaire': 'Questionnaire', 'nav.logout': 'Back to home', 'home.continue': 'Continue', 'home.signOut': 'Sign out',
         'nav.start': 'Start',
         'nav.community': 'Find a buddy',
         'nav.roommate': 'Find a roommate',
@@ -1204,7 +1204,7 @@
         "age.years": "{n} anos",
         "age.privacy": "Guardamos a idade indicada e os limites opcionais para filtragem mútua. Os pares veem a tua idade, mas não os limites.",
 
-        'nav.matches': 'Matches', 'nav.questionnaire': 'Questionário', 'nav.logout': 'Voltar ao início',
+        'nav.matches': 'Matches', 'nav.questionnaire': 'Questionário', 'nav.logout': 'Voltar ao início', 'home.continue': 'Continuar', 'home.signOut': 'Sair',
         'nav.start': 'Começar',
         'nav.community': 'Encontrar companhia',
         'nav.roommate': 'Encontrar colega de quarto',

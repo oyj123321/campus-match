@@ -59,6 +59,11 @@ from match_pool import (
 )
 
 # ---- App Factory ----
+# Windows can register JavaScript as text/plain, which blocks service workers.
+import mimetypes
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("application/vnd.android.package-archive", ".apk")
 app = Flask(__name__)
 app.config["SECRET_KEY"] = SECRET_KEY
 app.config["SQLALCHEMY_DATABASE_URI"] = SQLALCHEMY_DATABASE_URI
@@ -712,6 +717,19 @@ def festival_gift():
     return jsonify(open_festival_gift())
 
 
+@app.get("/sw.js")
+def mobile_worker():
+    response = app.send_static_file("mobile-worker.js")
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@app.get("/install")
+def mobile_install():
+    apk = os.path.isfile(os.path.join(app.static_folder, "downloads", "CampusMatch.apk"))
+    return render_template("mobile-install.html", apk=apk)
+
+
 @app.route("/")
 def index():
     user = get_current_user()
@@ -721,6 +739,11 @@ def index():
         if user.ready_to_match():
             return redirect(url_for("matches_page"))
         return redirect(url_for("questionnaire_page"))
+    return landing_page()
+
+
+@app.get("/home")
+def landing_page():
     stats, total = public_join_counts()
     return render_template(
         "index.html",

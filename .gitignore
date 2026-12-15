@@ -33,3 +33,7 @@ server.log
 *.log
 .public_url
 compact-claude-vm.ps1
+
+/static/downloads/*.apk
+*.p12
+*.jks
