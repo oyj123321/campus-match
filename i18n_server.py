@@ -155,6 +155,12 @@ M = {
         "en": "Please set your gender and who you want to match on the profile page",
         "pt": "Define o género e quem queres conhecer na página de perfil",
     },
+    "err.gender_locked": {
+        "zh": "性别每三个月只能改一次。下次可在 {date} 修改。",
+        "tw": "性別每三個月只能改一次。下次可在 {date} 修改。",
+        "en": "Gender can only be changed once every three months. Next change: {date}.",
+        "pt": "O género só pode mudar uma vez a cada três meses. Próxima mudança: {date}.",
+    },
     "err.need_wechat": {
         "zh": "请先填写附加联系方式", "tw": "請先填寫附加聯絡方式",
         "en": "Please add an extra contact method", "pt": "Indica um contacto extra",

@@ -10,6 +10,9 @@ from models import db, User
 
 class SiblingAccountTests(unittest.TestCase):
     def setUp(self):
+        uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "")
+        if ":memory:" not in uri:
+            self.skipTest("只在内存库里跑，避免清掉预览数据库")
         self.ctx = app.app_context()
         self.ctx.push()
         ensure_schema()
@@ -32,3 +35,10 @@ class SiblingAccountTests(unittest.TestCase):
         sibling = find_sibling_account("yc12345@connect.um.edu.mo")
         self.assertIsNotNone(sibling)
         self.assertEqual(sibling.email, "yc12345@um.edu.mo")
+
+    def test_hku_student_and_staff_domains_are_one_person(self):
+        db.session.add(User(email="uid@connect.hku.hk", school="香港大学", email_verified=True))
+        db.session.commit()
+        sibling = find_sibling_account("uid@hku.hk")
+        self.assertIsNotNone(sibling)
+        self.assertEqual(sibling.email, "uid@connect.hku.hk")

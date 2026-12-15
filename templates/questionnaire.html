@@ -26,11 +26,15 @@
         </div>
         <div class="form-group" style="flex:1;">
             <label for="gender" data-i18n="qn.gender">我的性别 *</label>
-            <select id="gender">
+            <select id="gender" {% if gender_locked %}disabled{% endif %}>
                 <option value="" data-i18n="qn.select">请选择</option>
                 <option value="male" {% if user.gender == 'male' %}selected{% endif %} data-i18n="qn.male">男</option>
                 <option value="female" {% if user.gender == 'female' %}selected{% endif %} data-i18n="qn.female">女</option>
             </select>
+            <p class="hint" data-i18n="qn.gender.lock">性别确定后，三个月内不能再改。</p>
+            {% if gender_next %}
+            <p class="hint" data-i18n-tf="qn.gender.next" data-i18n-vars='{"date": "{{ gender_next }}"}'>下次可改：{{ gender_next }}</p>
+            {% endif %}
         </div>
     </div>
     <div class="form-group">

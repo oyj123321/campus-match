@@ -443,7 +443,8 @@ def create():
             who = "男生" if audience == "male" else "女生"
             abort(400, f"只限{who}的局，发起人自己也要是{who}。")
         if g.community_user.gender not in ("male", "female"):
-            g.community_user.gender = picked
+            if g.community_user.apply_gender(picked):
+                abort(400, "请选择你的性别。")
     raw_cap = request.form.get("capacity", "").strip()
     if not raw_cap.isdigit() or not 2 <= int(raw_cap) <= 12:
         abort(400, "人数上限须在 2–12 人之间（含发起人）。")
@@ -521,7 +522,8 @@ def join(post_id):
         who = "男生" if limit == "male" else "女生"
         abort(403, f"这场局只限{who}。" + ("" if g.community_user.gender in ("male", "female") else "请选择你的性别。"))
     if picked in ("male", "female") and g.community_user.gender not in ("male", "female"):
-        g.community_user.gender = picked
+        if g.community_user.apply_gender(picked):
+            abort(400, "请选择你的性别。")
     guard_muted()
     if Member.query.filter_by(plan_id=post.id, user_id=g.community_user.id).first():
         abort(400, "你已经在这场局里。")
