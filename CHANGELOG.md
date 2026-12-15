@@ -4,6 +4,8 @@ All notable changes to CampusMatch.
 
 ## [Unreleased]
 
+- 移动分支更新 Android 源码或工作流时，用临时签名检查构建。只有版本标签可以进入正式发布环境。
+
 - Android 1.0.0 独立包名与正式签名。安卓版本标签触发编译、验签和 Releases 发布。官网 /install 及 /download/android 使用最新稳定版链接。网站更新仍需服务器拉取重启。
 
 - README 增加服务器更新与迁移入口，统一部署分支和重启命令。仅文档更新，无需重启。
