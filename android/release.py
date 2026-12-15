@@ -17,6 +17,8 @@ def check(*args):
 
 if manifest.get('package') != 'cn.com.campusmatch.app':
     sys.exit('Unexpected package name')
+if os.getenv('GITHUB_REF_NAME') == tag+'-verify' and '--publish' not in sys.argv:
+    tag += '-verify'
 if check('git','status','--porcelain','--','android') or check('git','rev-parse',tag+'^{commit}') != check('git','rev-parse','HEAD'):
     sys.exit('Build from the clean tagged commit '+tag)
 if os.environ.get('GITHUB_ACTIONS') and os.getenv('GITHUB_REF') != 'refs/tags/'+tag:

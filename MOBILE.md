@@ -16,3 +16,5 @@
 3. 本机发布时将 JAVA_HOME、ANDROID_HOME、CM_KEYSTORE 和 CM_STORE_PASS 指向受信任的正式构建环境。在干净的标签提交运行 python android/release.py --publish。脚本编译、签名、验签并上传 APK 和 SHA-256。省略 --publish 仅本地构建。单别名 PKCS12 的密钥密码应与库密码一致。
 4. 本仓库已启用云端发布，仅在受限制的 android-production 环境配置 CM_RELEASE_P12（正式库 Base64）和 CM_STORE_PASS，仅允许 android-v* 标签发布。不要同时在本机与云端发布同一标签。
 5. 下载正式包，核对附件 SHA-256、证书、包名、版本和真机升级。网页更新无需重新打包。
+
+验证云端签名时使用与版本对应的 android-v1.0.0-verify 形式标签，不创建 Release。先推送分支，再单独推送标签。

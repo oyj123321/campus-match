@@ -59,4 +59,8 @@ jobs:
           fi
           printf '%s' "$CM_RELEASE_P12" | base64 --decode > "$CM_KEYSTORE"
           unset CM_RELEASE_P12
-          python3 android/release.py --publish
+          if [[ "$GITHUB_REF_NAME" == *-verify ]]; then
+            python3 android/release.py
+          else
+            python3 android/release.py --publish
+          fi
