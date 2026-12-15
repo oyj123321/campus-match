@@ -4,6 +4,8 @@ All notable changes to CampusMatch.
 
 ## [Unreleased]
 
+- README 增加服务器更新与迁移入口，统一部署分支和重启命令。仅文档更新，无需重启。
+
 - 全站默认公告更新为主屏幕安装和返回首页保留登录，展开可进入 /install。同步简繁英葡文，保留 SITE_ANNOUNCEMENT 覆盖和关闭行为。
 
 - 移动版合入摇人异性偏好、性别修改限制及学校邮箱扩展，更新多语言脚本版本。尚未部署。

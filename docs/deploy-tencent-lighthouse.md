@@ -54,7 +54,7 @@ apt install -y git python3 python3-pip python3-venv nginx
 
 ```bash
 mkdir -p /opt && cd /opt
-git clone https://github.com/oyj123321/campus-match.git
+git clone --branch feature/mobile-install https://github.com/oyj123321/campus-match.git
 cd campus-match
 
 python3 -m venv .venv
@@ -233,13 +233,7 @@ scp root@你的公网IP:/opt/campus-match/instance/campus_match.db D:\backup\cam
 
 ## 9. 以后更新代码
 
-```bash
-cd /opt/campus-match
-source .venv/bin/activate
-git pull
-pip install -r requirements.txt
-systemctl restart campus-match
-```
+见[服务器更新命令与新机迁移清单](server-update.md)，按当前部署分支更新。
 
 ---
 
